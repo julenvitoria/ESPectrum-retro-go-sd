@@ -10,7 +10,9 @@ struct Font;
 
 class VGA6Bit {
 public:
-    uint8_t *frameBuffer[240];
+    /* 240 lines + 1: the border code works out the line after the last one
+       before it stops (Video.cpp BottomBorder), so that one points to a spare line */
+    uint8_t *frameBuffer[241];
     uint8_t RGBAXMask = 0xff;
     uint8_t SBits = 0;
     int CenterH = 0, CenterV = 0;

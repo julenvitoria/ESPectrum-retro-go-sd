@@ -41,8 +41,10 @@ void gw_alu_bytes_init() {
 
 void gw_video_init(void) {
     memset(s_frame, 0, sizeof(s_frame));
+    static uint8_t spare_line[GW_ZX_W] __attribute__((aligned(4)));
     for (int y = 0; y < GW_ZX_H; y++)
         VIDEO::vga.frameBuffer[y] = s_frame + y * GW_ZX_W;
+    VIDEO::vga.frameBuffer[GW_ZX_H] = spare_line;
 }
 
 void gw_video_present(uint8_t *dst) {
