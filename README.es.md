@@ -56,8 +56,8 @@ emuladores ([permiso](http://www.worldofspectrum.org/permits/amstrad-roms.txt)).
 | ----- | ----------- | ---------------------- |
 | Cruceta | Joystick (el tipo, en las opciones) | Moverse por las teclas |
 | A | Disparo | Pulsar la tecla (se mantiene mientras sujetas A) |
-| B | ENTER | Cerrar el teclado |
-| TIME | ESPACIO | — |
+| B | ENTER (cualquier tecla: ver las opciones) | Cerrar el teclado |
+| TIME | ESPACIO (cualquier tecla: ver las opciones) | — |
 | GAME | Abrir el teclado | Cerrar el teclado |
 | PAUSE/SET | Menú de Retro-Go | Menú de Retro-Go |
 
@@ -70,10 +70,15 @@ pulsadas para la siguiente tecla: eliges CAP y luego la tecla.
   (48K por defecto). Los snapshots eligen el suyo.
 - **Cruceta + A**: Kempston, Sinclair (6 7 8 9, disparo 0), Cursor (5 6 7 8,
   disparo 0) o QAOP con Espacio para disparar.
+- **Botón B**, **Botón TIME**: la tecla del Spectrum que pulsa cada uno
+  (← → recorren las 40 teclas).
 - **Carga rápida de cintas**: un `.tzx` va todo lo rápido que puede la
   consola mientras suena la cinta (Sí por defecto).
 
-Lo que elijas se guarda para todos los juegos.
+El tipo de joystick y las teclas de B y TIME se guardan para cada juego (en
+`/retro-go/espectrum/<juego>.cfg`); el último joystick elegido es también el
+que usa un juego nuevo. El modelo y la carga rápida son los mismos para
+todos los juegos.
 
 ## Compilar
 

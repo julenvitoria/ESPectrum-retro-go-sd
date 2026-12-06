@@ -56,8 +56,8 @@ Amstrad allows the Spectrum ROMs to be distributed for use with emulators
 | ------ | ----------- | ---------------------- |
 | D-pad | Joystick (type in the options) | Move over the keys |
 | A | Fire | Press the key (held while A is held) |
-| B | ENTER | Close the keyboard |
-| TIME | SPACE | — |
+| B | ENTER (any key: see the options) | Close the keyboard |
+| TIME | SPACE (any key: see the options) | — |
 | GAME | Open the keyboard | Close the keyboard |
 | PAUSE/SET | Retro-Go menu | Retro-Go menu |
 
@@ -70,10 +70,15 @@ pressed for the next key: choose CAP, then the key.
   (48K by default). Snapshots choose their own.
 - **D-pad + A**: Kempston, Sinclair (6 7 8 9, fire 0), Cursor (5 6 7 8,
   fire 0) or QAOP with Space to fire.
+- **B button**, **TIME button**: the Spectrum key each one presses
+  (← → go through the 40 keys).
 - **Fast tape loading**: a `.tzx` runs as fast as the console can while the
   tape plays (Yes by default).
 
-The choices are kept for every game.
+The joystick type and the B and TIME keys are kept for each game (in
+`/retro-go/espectrum/<game>.cfg`); the joystick type chosen last is also
+the one a new game starts with. The model and fast loading are the same for
+every game.
 
 ## Building
 

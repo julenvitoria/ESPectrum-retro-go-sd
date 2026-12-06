@@ -184,8 +184,13 @@ static const char *k_models[] = { "48K", "128K", "+2A", "Pentagon" };
 #define N_MODELS 4
 enum { JOY_OPT_KEMPSTON, JOY_OPT_SINCLAIR, JOY_OPT_CURSOR, JOY_OPT_QAOP, N_JOY_OPT };
 
+static void game_cfg_save(void);
+
 static int s_model;          /* for tapes; snapshots say their own */
 static int s_joy;
+static int s_key_b = ZX_KEY_ENTER;      /* B, per game */
+static int s_key_time = ZX_KEY_SPACE;   /* TIME, per game */
+static char s_key_b_value[8], s_key_time_value[8];
 static int s_fast_tape = 1;  /* .tzx: run the tape at top speed */
 static char s_fast_value[8];
 static char s_model_value[12];
@@ -207,6 +212,10 @@ static const gw_i18n_entry_t i18n_qaop[] = {
 static const gw_i18n_entry_t i18n_no_rom[] = {
     { "en", "Spectrum ROM not found in /bios/zxspectrum/ (see README)" },
     { "es", "Falta la ROM del Spectrum en /bios/zxspectrum/ (ver README)" }, GW_I18N_END };
+static const gw_i18n_entry_t i18n_key_b[] = {
+    { "en", "B button" }, { "es", "Boton B" }, GW_I18N_END };
+static const gw_i18n_entry_t i18n_key_time[] = {
+    { "en", "TIME button" }, { "es", "Boton TIME" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_fast[] = {
     { "en", "Fast tape loading" }, { "es", "Carga rapida de cintas" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_yes[] = { { "en", "Yes" }, { "es", "Si" }, GW_I18N_END };
@@ -237,10 +246,61 @@ static bool joy_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t
     if (ev == ODROID_DIALOG_PREV || ev == ODROID_DIALOG_NEXT) {
         s_joy = (s_joy + (ev == ODROID_DIALOG_NEXT ? 1 : N_JOY_OPT - 1)) % N_JOY_OPT;
         odroid_settings_app_int32_set("zx_joy", s_joy);
+        game_cfg_save();
     }
     joy_value();
     strcpy(o->value, s_joy_value);
     return ev == ODROID_DIALOG_ENTER;
+}
+
+/* Per game: /retro-go/espectrum/<game>.cfg ("joy N", "b N", "time N").
+ * The joystick type chosen last is also the default for new games. */
+static std::string s_path;
+static std::string game_cfg_path(void) {
+    size_t sl = s_path.find_last_of('/');
+    return gw_tmp_dir() + "/" + (sl == std::string::npos ? s_path : s_path.substr(sl + 1)) + ".cfg";
+}
+
+static void game_cfg_load(void) {
+    FILE *f = fopen(game_cfg_path().c_str(), "r");
+    if (!f)
+        return;
+    char line[32];
+    while (fgets(line, sizeof(line), f)) {
+        char k[8];
+        int v;
+        if (sscanf(line, "%7s %d", k, &v) != 2) continue;
+        if (!strcmp(k, "joy") && v >= 0 && v < N_JOY_OPT) s_joy = v;
+        else if (!strcmp(k, "b") && v >= 0 && v < 40) s_key_b = v;
+        else if (!strcmp(k, "time") && v >= 0 && v < 40) s_key_time = v;
+    }
+    fclose(f);
+}
+
+static void game_cfg_save(void) {
+    if (s_path.empty())
+        return;
+    FILE *f = fopen(game_cfg_path().c_str(), "w");
+    if (!f)
+        return;
+    fprintf(f, "joy %d\nb %d\ntime %d\n", s_joy, s_key_b, s_key_time);
+    fclose(f);
+}
+
+static bool key_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, int *key, char *value) {
+    if (ev == ODROID_DIALOG_PREV || ev == ODROID_DIALOG_NEXT) {
+        *key = (*key + (ev == ODROID_DIALOG_NEXT ? 1 : 39)) % 40;
+        game_cfg_save();
+    }
+    snprintf(value, 8, "%s", zx_keys[*key].label);
+    strcpy(o->value, value);
+    return false;
+}
+static bool key_b_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
+    return key_cb(o, ev, &s_key_b, s_key_b_value);
+}
+static bool key_time_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
+    return key_cb(o, ev, &s_key_time, s_key_time_value);
 }
 
 static bool fast_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
@@ -405,8 +465,8 @@ static void input(const odroid_gamepad_state_t &js) {
         joystick_keys(js.values[ODROID_INPUT_UP], js.values[ODROID_INPUT_DOWN],
                       js.values[ODROID_INPUT_LEFT], js.values[ODROID_INPUT_RIGHT],
                       js.values[ODROID_INPUT_A]);
-        if (js.values[ODROID_INPUT_B]) key_down(ZX_KEY_ENTER);
-        if (js.values[ODROID_INPUT_SELECT] || js.values[ODROID_INPUT_Y]) key_down(ZX_KEY_SPACE);
+        if (js.values[ODROID_INPUT_B]) key_down(s_key_b);
+        if (js.values[ODROID_INPUT_SELECT] || js.values[ODROID_INPUT_Y]) key_down(s_key_time);
     }
     s_prev = js;
 }
@@ -414,8 +474,6 @@ static void input(const odroid_gamepad_state_t &js) {
 /* ------------------------------------------------------------------ */
 /* Loading                                                             */
 /* ------------------------------------------------------------------ */
-
-static std::string s_path;
 
 static bool load_game(void) { return gw_load_file(s_path, k_models[s_model]); }
 
@@ -496,11 +554,17 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
     odroid_dialog_choice_t options[] = {
         { 100, gw_i18n(i18n_model), s_model_value, 1, &model_cb },
         { 101, gw_i18n(i18n_joy), s_joy_value, 1, &joy_cb },
+        { 103, gw_i18n(i18n_key_b), s_key_b_value, 1, &key_b_cb },
+        { 104, gw_i18n(i18n_key_time), s_key_time_value, 1, &key_time_cb },
         { 102, gw_i18n(i18n_fast), s_fast_value, 1, &fast_cb },
         ODROID_DIALOG_CHOICE_LAST,
     };
 
     s_path = (ACTIVE_FILE && ACTIVE_FILE->path[0]) ? ACTIVE_FILE->path : "";
+    game_cfg_load();
+    joy_value();
+    snprintf(s_key_b_value, sizeof(s_key_b_value), "%s", zx_keys[s_key_b].label);
+    snprintf(s_key_time_value, sizeof(s_key_time_value), "%s", zx_keys[s_key_time].label);
     std::string ext = FileUtils::getLCaseExt(s_path);
     const char *first = (ext == "tap" || ext == "tzx") ? k_models[s_model] : "48K";
     gw_zx_setup(first);

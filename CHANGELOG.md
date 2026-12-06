@@ -15,7 +15,10 @@ tags match a section heading (CI uses that section as the release notes).
 - Retro-Go save states (ESPectrum's own snapshot format).
 - On-screen keyboard (GAME); joystick as Kempston, Sinclair, Cursor or
   QAOP + Space; B = ENTER, TIME = SPACE.
-- Options: model for tapes, joystick type, fast tape loading.
+- Options: model for tapes, joystick type, the keys of B and TIME (per
+  game), fast tape loading.
+- Save states keep the tape (name, position, player state), in the ESP
+  snapshot's reserved header.
 - ROMs read from `/bios/zxspectrum/` (Fuse names).
 - The Z80 and the ULA drawing run from ITCM.
 - `host/zx_host`: the emulation on a PC, for testing.
