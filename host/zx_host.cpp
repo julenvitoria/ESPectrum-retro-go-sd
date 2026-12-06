@@ -114,7 +114,8 @@ static void wav_header(FILE *f, int rate, int bytes) {
 int main(int argc, char **argv) {
     const char *root = ".", *out = "zx_out", *keys = "", *model = "48K", *game = NULL;
     const char *save_at = NULL;
-    int fast_tape = 0;              /* extra frames per frame while a tape plays */     /* "frame:file.esp|.sna": save a state there */
+    int fast_tape = 0;
+    const char *insert_at = NULL;   /* "frame:file": put that tape in then */              /* extra frames per frame while a tape plays */     /* "frame:file.esp|.sna": save a state there */
     int frames = 500, every = 50;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--root")) root = argv[++i];
@@ -125,6 +126,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--every")) every = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--save")) save_at = argv[++i];
         else if (!strcmp(argv[i], "--fast-tape")) fast_tape = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--insert")) insert_at = argv[++i];
         else game = argv[i];
     }
     gw_sd_root = root;
@@ -159,6 +161,8 @@ int main(int argc, char **argv) {
                 for (int j : p.joy) Ports::port[0x1f] |= 1 << j;
             }
         }
+        if (insert_at && fr == atoi(insert_at))
+            fprintf(stderr, "[zx] insert %s: %d\n", strchr(insert_at, ':') + 1, gw_insert_tape(strchr(insert_at, ':') + 1));
         gw_run_frame();
         for (int i = 0; i < fast_tape && Tape::tapeStatus == TAPE_LOADING; i++)
             gw_run_frame();

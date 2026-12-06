@@ -216,6 +216,8 @@ static const gw_i18n_entry_t i18n_key_b[] = {
     { "en", "B button" }, { "es", "Boton B" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_key_time[] = {
     { "en", "TIME button" }, { "es", "Boton TIME" }, GW_I18N_END };
+static const gw_i18n_entry_t i18n_tape[] = {
+    { "en", "Tape (A: insert)" }, { "es", "Cinta (A: meter)" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_fast[] = {
     { "en", "Fast tape loading" }, { "es", "Carga rapida de cintas" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_yes[] = { { "en", "Yes" }, { "es", "Si" }, GW_I18N_END };
@@ -301,6 +303,60 @@ static bool key_b_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32
 }
 static bool key_time_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
     return key_cb(o, ev, &s_key_time, s_key_time_value);
+}
+
+/* Tape: the .tap/.tzx files next to the game, to put side B or the next
+ * part in. ← → choose, A puts it in. */
+#define MAX_TAPES 48
+static char s_tapes[MAX_TAPES][64];
+static int s_ntapes, s_tape_sel = -1;
+static char s_tape_value[20];
+
+static int tape_scan_cb(const rg_scandir_t *f, void *) {
+    std::string e = FileUtils::getLCaseExt(f->basename);
+    if (s_ntapes < MAX_TAPES && (e == "tap" || e == "tzx") && strlen(f->basename) < 64)
+        strcpy(s_tapes[s_ntapes++], f->basename);
+    return RG_SCANDIR_CONTINUE;
+}
+
+static void tape_value(void) {
+    const char *n = s_tape_sel >= 0 ? s_tapes[s_tape_sel] : "-";
+    size_t len = strlen(n);
+    if (len > 16) snprintf(s_tape_value, sizeof(s_tape_value), "%.7s..%s", n, n + len - 7);
+    else snprintf(s_tape_value, sizeof(s_tape_value), "%s", n);
+}
+
+static bool tape_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
+    std::string e = FileUtils::getLCaseExt(s_path);
+    if (e != "tap" && e != "tzx") {
+        strcpy(o->value, "-");
+        return false;
+    }
+    size_t sl = s_path.find_last_of('/');
+    std::string dir = s_path.substr(0, sl);
+    if (s_tape_sel < 0) {                     /* first time: list the folder */
+        s_ntapes = 0;
+        rg_storage_scandir(dir.c_str(), &tape_scan_cb, NULL, RG_SCANDIR_FILES | RG_SCANDIR_SORT);
+        std::string cur = Tape::tapeFileName;
+        s_tape_sel = 0;
+        for (int i = 0; i < s_ntapes; i++)
+            if (cur == s_tapes[i]) s_tape_sel = i;
+        if (!s_ntapes) s_tape_sel = -1;
+    }
+    if (s_ntapes) {
+        if (ev == ODROID_DIALOG_PREV) s_tape_sel = (s_tape_sel + s_ntapes - 1) % s_ntapes;
+        if (ev == ODROID_DIALOG_NEXT) s_tape_sel = (s_tape_sel + 1) % s_ntapes;
+        if (ev == ODROID_DIALOG_ENTER) {
+            bool ok = gw_insert_tape(dir + "/" + s_tapes[s_tape_sel]);
+            gw_message(ok ? s_tapes[s_tape_sel] : "?", 0);
+            tape_value();
+            strcpy(o->value, s_tape_value);
+            return ok;                        /* back to the game */
+        }
+    }
+    tape_value();
+    strcpy(o->value, s_tape_value);
+    return false;
 }
 
 static bool fast_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
@@ -554,6 +610,7 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
     odroid_dialog_choice_t options[] = {
         { 100, gw_i18n(i18n_model), s_model_value, 1, &model_cb },
         { 101, gw_i18n(i18n_joy), s_joy_value, 1, &joy_cb },
+        { 105, gw_i18n(i18n_tape), s_tape_value, 1, &tape_cb },
         { 103, gw_i18n(i18n_key_b), s_key_b_value, 1, &key_b_cb },
         { 104, gw_i18n(i18n_key_time), s_key_time_value, 1, &key_time_cb },
         { 102, gw_i18n(i18n_fast), s_fast_value, 1, &fast_cb },
@@ -563,6 +620,16 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
     s_path = (ACTIVE_FILE && ACTIVE_FILE->path[0]) ? ACTIVE_FILE->path : "";
     game_cfg_load();
     joy_value();
+    {
+        size_t sl = s_path.find_last_of('/');
+        snprintf(s_tape_value, sizeof(s_tape_value), "%s", "-");
+        std::string e = FileUtils::getLCaseExt(s_path);
+        if (e == "tap" || e == "tzx") {
+            std::string n = s_path.substr(sl + 1);
+            if (n.size() > 16) n = n.substr(0, 7) + ".." + n.substr(n.size() - 7);
+            snprintf(s_tape_value, sizeof(s_tape_value), "%s", n.c_str());
+        }
+    }
     snprintf(s_key_b_value, sizeof(s_key_b_value), "%s", zx_keys[s_key_b].label);
     snprintf(s_key_time_value, sizeof(s_key_time_value), "%s", zx_keys[s_key_time].label);
     std::string ext = FileUtils::getLCaseExt(s_path);

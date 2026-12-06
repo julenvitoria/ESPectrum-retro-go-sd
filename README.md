@@ -73,6 +73,9 @@ pressed for the next key: choose CAP, then the key.
   (48K by default). Snapshots choose their own.
 - **D-pad + A**: Kempston, Sinclair (6 7 8 9, fire 0), Cursor (5 6 7 8,
   fire 0) or QAOP with Space to fire.
+- **Tape (A: insert)**: the `.tap`/`.tzx` files in the game's folder. ← →
+  choose one, A puts it in the deck: side B, or the next part of a game
+  (a `.tap` is read when the game asks for it, a `.tzx` starts playing).
 - **B button**, **TIME button**: the Spectrum key each one presses
   (← → go through the 40 keys).
 - **Fast tape loading**: a `.tzx` runs as fast as the console can while the

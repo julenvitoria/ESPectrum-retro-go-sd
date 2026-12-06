@@ -516,6 +516,25 @@ bool gw_load_file(const std::string &path, const char *tape_model) {
     return LoadSnapshot(path, "", "", 0xff);
 }
 
+/* Puts another tape in (side B, the next part of a game), without typing
+ * LOAD "": a .tap is read by the flash load when the game asks for it, a
+ * .tzx starts playing. */
+bool gw_insert_tape(const std::string &path) {
+    std::string ext = FileUtils::getLCaseExt(path);
+    size_t sl = path.find_last_of('/');
+    std::string dir = sl == std::string::npos ? "" : path.substr(0, sl + 1);
+    std::string name = sl == std::string::npos ? path : path.substr(sl + 1);
+    if (ext != "tap" && ext != "tzx")
+        return false;
+    FileUtils::TAP_Path = dir;
+    Tape::LoadTape("I" + name);     /* "I": insert only, no flash-load reset */
+    if (Tape::tape == NULL)
+        return false;
+    if (ext == "tzx")
+        Tape::Play();
+    return true;
+}
+
 /* ------------------------------------------------------------------ */
 /* The tape in save states                                             */
 /* ------------------------------------------------------------------ */

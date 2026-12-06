@@ -73,6 +73,10 @@ pulsadas para la siguiente tecla: eliges CAP y luego la tecla.
   (48K por defecto). Los snapshots eligen el suyo.
 - **Cruceta + A**: Kempston, Sinclair (6 7 8 9, disparo 0), Cursor (5 6 7 8,
   disparo 0) o QAOP con Espacio para disparar.
+- **Cinta (A: meter)**: los `.tap`/`.tzx` de la carpeta del juego. ← →
+  eligen uno y A lo mete en el lector: la cara B o la siguiente parte de un
+  juego (un `.tap` se lee cuando el juego lo pide, un `.tzx` empieza a
+  sonar).
 - **Botón B**, **Botón TIME**: la tecla del Spectrum que pulsa cada uno
   (← → recorren las 40 teclas).
 - **Carga rápida de cintas**: un `.tzx` va todo lo rápido que puede la

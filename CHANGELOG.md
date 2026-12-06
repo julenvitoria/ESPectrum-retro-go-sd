@@ -19,6 +19,7 @@ tags match a section heading (CI uses that section as the release notes).
   QAOP + Space; B = ENTER, TIME = SPACE.
 - Options: model for tapes, joystick type, the keys of B and TIME (per
   game), fast tape loading.
+- Option to put another tape in (side B, next part), from the game's folder.
 - Save states keep the tape (name, position, player state), in the ESP
   snapshot's reserved header.
 - ROMs read from `/bios/zxspectrum/` (Fuse names).
