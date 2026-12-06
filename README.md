@@ -71,6 +71,8 @@ pressed for the next key: choose CAP, then the key.
 
 - **Model (tapes)**: the Spectrum `.tap` and `.tzx` files are opened on
   (48K by default). Snapshots choose their own.
+- **Screen**: *With border* (the whole picture, 1:1) or *Stretched* (the
+  256x192 screen without the border, 1.25 times bigger).
 - **D-pad + A**: Kempston, Sinclair (6 7 8 9, fire 0), Cursor (5 6 7 8,
   fire 0) or QAOP with Space to fire.
 - **Tape (A: insert)**: the `.tap`/`.tzx` files in the game's folder. ← →
@@ -83,8 +85,8 @@ pressed for the next key: choose CAP, then the key.
 
 The joystick type and the B and TIME keys are kept for each game (in
 `/retro-go/espectrum/<game>.cfg`); the joystick type chosen last is also
-the one a new game starts with. The model and fast loading are the same for
-every game.
+the one a new game starts with. The model, the screen and fast loading are the
+same for every game.
 
 ## Building
 

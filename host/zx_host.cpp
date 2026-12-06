@@ -88,9 +88,10 @@ static std::vector<Press> parse_keys(const char *spec) {
     return v;
 }
 
+static int g_zoom;
 static void write_ppm(const char *path) {
     static uint8_t pic[GW_ZX_W * GW_ZX_H];
-    gw_video_present(pic);
+    if (g_zoom) gw_video_present_zoom(pic); else gw_video_present(pic);
     FILE *f = fopen(path, "wb");
     fprintf(f, "P6\n%d %d\n255\n", GW_ZX_W, GW_ZX_H);
     for (int i = 0; i < GW_ZX_W * GW_ZX_H; i++) {
@@ -127,6 +128,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--save")) save_at = argv[++i];
         else if (!strcmp(argv[i], "--fast-tape")) fast_tape = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--insert")) insert_at = argv[++i];
+        else if (!strcmp(argv[i], "--zoom")) g_zoom = 1;
         else game = argv[i];
     }
     gw_sd_root = root;

@@ -71,6 +71,8 @@ pulsadas para la siguiente tecla: eliges CAP y luego la tecla.
 
 - **Modelo (cintas)**: el Spectrum con el que se abren los `.tap` y `.tzx`
   (48K por defecto). Los snapshots eligen el suyo.
+- **Pantalla**: *Con borde* (la imagen entera, 1:1) o *Ampliada* (la
+  pantalla de 256x192 sin el borde, 1,25 veces más grande).
 - **Cruceta + A**: Kempston, Sinclair (6 7 8 9, disparo 0), Cursor (5 6 7 8,
   disparo 0) o QAOP con Espacio para disparar.
 - **Cinta (A: meter)**: los `.tap`/`.tzx` de la carpeta del juego. ← →
@@ -84,8 +86,8 @@ pulsadas para la siguiente tecla: eliges CAP y luego la tecla.
 
 El tipo de joystick y las teclas de B y TIME se guardan para cada juego (en
 `/retro-go/espectrum/<juego>.cfg`); el último joystick elegido es también el
-que usa un juego nuevo. El modelo y la carga rápida son los mismos para
-todos los juegos.
+que usa un juego nuevo. El modelo, la pantalla y la carga rápida son
+los mismos para todos los juegos.
 
 ## Compilar
 

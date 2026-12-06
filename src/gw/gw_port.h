@@ -18,6 +18,8 @@ extern uint8_t *gw_zx_frame;
 void gw_video_init(void);
 /* Copies the picture to `dst` (320x240 bytes) in normal pixel order. */
 void gw_video_present(uint8_t *dst);
+/* The same without the border, stretched to 320x240. */
+void gw_video_present_zoom(uint8_t *dst);
 /* The 17 Spectrum colours (8 normal, 8 bright, orange) as 0x00RRGGBB. */
 extern const uint32_t gw_zx_palette[17];
 

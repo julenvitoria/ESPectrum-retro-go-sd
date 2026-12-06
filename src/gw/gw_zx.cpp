@@ -191,6 +191,8 @@ static int s_joy;
 static int s_key_b = ZX_KEY_ENTER;      /* B, per game */
 static int s_key_time = ZX_KEY_SPACE;   /* TIME, per game */
 static char s_key_b_value[8], s_key_time_value[8];
+static int s_zoom;           /* 0: with the border, 1: picture stretched */
+static char s_zoom_value[16];
 static int s_fast_tape = 1;  /* .tzx: run the tape at top speed */
 static char s_fast_value[8];
 static char s_model_value[12];
@@ -359,6 +361,23 @@ static bool tape_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_
     return false;
 }
 
+static const gw_i18n_entry_t i18n_screen[] = {
+    { "en", "Screen" }, { "es", "Pantalla" }, GW_I18N_END };
+static const gw_i18n_entry_t i18n_border[] = {
+    { "en", "With border" }, { "es", "Con borde" }, GW_I18N_END };
+static const gw_i18n_entry_t i18n_zoomed[] = {
+    { "en", "Stretched" }, { "es", "Ampliada" }, GW_I18N_END };
+
+static bool zoom_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
+    if (ev == ODROID_DIALOG_PREV || ev == ODROID_DIALOG_NEXT || ev == ODROID_DIALOG_ENTER) {
+        s_zoom = !s_zoom;
+        odroid_settings_app_int32_set("zx_zoom", s_zoom);
+    }
+    snprintf(s_zoom_value, sizeof(s_zoom_value), "%s", gw_i18n(s_zoom ? i18n_zoomed : i18n_border));
+    strcpy(o->value, s_zoom_value);
+    return false;
+}
+
 static bool fast_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
     if (ev == ODROID_DIALOG_PREV || ev == ODROID_DIALOG_NEXT || ev == ODROID_DIALOG_ENTER) {
         s_fast_tape = !s_fast_tape;
@@ -380,8 +399,13 @@ static void set_palette(void) {
     lcd_set_clut(clut, 32);
 }
 
+static void present(uint8_t *fb) {
+    if (s_zoom) gw_video_present_zoom(fb);
+    else gw_video_present(fb);
+}
+
 static void draw(uint8_t *fb) {
-    gw_video_present(fb);
+    present(fb);
     if (s_kbd_open)
         kbd_draw(fb);
     if (s_msg[0] && (int32_t)(s_msg_until - HAL_GetTick()) > 0) {
@@ -549,7 +573,7 @@ static bool rg_load(const char *path) {
 static void *rg_screenshot(void) {
     lcd_wait_for_vblank();
     uint8_t *fb = (uint8_t *)lcd_get_active_buffer();
-    gw_video_present(fb);
+    present(fb);
     return fb;
 }
 static void rg_shutdown(void) {}
@@ -604,11 +628,14 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
     s_model = odroid_settings_app_int32_get("zx_model", 0) % N_MODELS;
     s_joy = odroid_settings_app_int32_get("zx_joy", 0) % N_JOY_OPT;
     s_fast_tape = odroid_settings_app_int32_get("zx_fasttape", 1) ? 1 : 0;
+    s_zoom = odroid_settings_app_int32_get("zx_zoom", 0) ? 1 : 0;
+    snprintf(s_zoom_value, sizeof(s_zoom_value), "%s", gw_i18n(s_zoom ? i18n_zoomed : i18n_border));
     snprintf(s_fast_value, sizeof(s_fast_value), "%s", gw_i18n(s_fast_tape ? i18n_yes : i18n_no));
     model_value();
     joy_value();
     odroid_dialog_choice_t options[] = {
         { 100, gw_i18n(i18n_model), s_model_value, 1, &model_cb },
+        { 106, gw_i18n(i18n_screen), s_zoom_value, 1, &zoom_cb },
         { 101, gw_i18n(i18n_joy), s_joy_value, 1, &joy_cb },
         { 105, gw_i18n(i18n_tape), s_tape_value, 1, &tape_cb },
         { 103, gw_i18n(i18n_key_b), s_key_b_value, 1, &key_b_cb },

@@ -53,3 +53,28 @@ void gw_video_present(uint8_t *dst) {
         d[i] = (w >> 16) | (w << 16);
     }
 }
+
+/* The 256x192 picture without the border, stretched to fill the panel
+ * (x1.25 both ways: every 4 pixels become 5, every 4 lines 5). */
+void gw_video_present_zoom(uint8_t *dst) {
+    static uint8_t line[256];
+    for (int y = 0; y < GW_ZX_H; y++) {
+        int sy = 24 + (y * 4) / 5;
+        const uint32_t *s = (const uint32_t *)(s_frame + sy * GW_ZX_W + 32);
+        if (y == 0 || (y * 4) / 5 != ((y - 1) * 4) / 5) {
+            uint32_t *l = (uint32_t *)line;
+            for (int i = 0; i < 64; i++) {
+                uint32_t w = s[i];
+                l[i] = (w >> 16) | (w << 16);
+            }
+        }
+        uint8_t *d = dst + y * GW_ZX_W;
+        for (int x = 0; x < 256; x += 4, d += 5) {
+            d[0] = line[x];
+            d[1] = line[x + 1];
+            d[2] = line[x + 1];
+            d[3] = line[x + 2];
+            d[4] = line[x + 3];
+        }
+    }
+}
