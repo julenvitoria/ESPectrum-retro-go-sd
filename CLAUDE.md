@@ -32,6 +32,16 @@ specific to this port.
   allocate per frame. `zx_host` prints the allocations made while running.
 - Z80CPP_IS_LITTLE_ENDIAN comes from `z80.h`; `Z80::create()` must run
   before the first frame (`gw_zx_setup`).
+- Save states are ESPectrum's `.esp`. The tape (`GwTapeState`) and the
+  TR-DOS disk (`GwDiskState`) go in its reserved header at offset 75
+  (`gw_esp_extra_write`, hooked into `FileESP::save` under `GW_PORT`) and
+  come back with `gw_esp_extra_restore()` after `FileESP::load()`. Change
+  a struct → change its magic.
+- `gw_run_frame()` applies `autotype()` steps (TR-DOS's RUN) before the
+  frame; the port layer must have set `Ports::port[0..7]` first.
+- Test with the sanitizers too: build `host/zx_host.cpp` with
+  `-fsanitize=address,undefined` (AySound's noise seed overflow is known
+  and harmless).
 - Commits are authored by julenvitoria, without co-author lines.
 
 ---
