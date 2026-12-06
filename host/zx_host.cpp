@@ -113,7 +113,8 @@ static void wav_header(FILE *f, int rate, int bytes) {
 
 int main(int argc, char **argv) {
     const char *root = ".", *out = "zx_out", *keys = "", *model = "48K", *game = NULL;
-    const char *save_at = NULL;     /* "frame:file.esp|.sna": save a state there */
+    const char *save_at = NULL;
+    int fast_tape = 0;              /* extra frames per frame while a tape plays */     /* "frame:file.esp|.sna": save a state there */
     int frames = 500, every = 50;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--root")) root = argv[++i];
@@ -123,6 +124,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--frames")) frames = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--every")) every = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--save")) save_at = argv[++i];
+        else if (!strcmp(argv[i], "--fast-tape")) fast_tape = atoi(argv[++i]);
         else game = argv[i];
     }
     gw_sd_root = root;
@@ -155,6 +157,8 @@ int main(int argc, char **argv) {
             }
         }
         gw_run_frame();
+        for (int i = 0; i < fast_tape && Tape::tapeStatus == TAPE_LOADING; i++)
+            gw_run_frame();
         if (save_at && fr == atoi(save_at)) {
             std::string f(strchr(save_at, ':') + 1);
             bool ok = FileUtils::getLCaseExt(f) == "sna" ? FileSNA::save(f) : FileESP::save(f);

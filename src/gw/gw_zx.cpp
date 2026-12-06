@@ -179,6 +179,8 @@ enum { JOY_OPT_KEMPSTON, JOY_OPT_SINCLAIR, JOY_OPT_CURSOR, JOY_OPT_QAOP, N_JOY_O
 
 static int s_model;          /* for tapes; snapshots say their own */
 static int s_joy;
+static int s_fast_tape = 1;  /* .tzx: run the tape at top speed */
+static char s_fast_value[8];
 static char s_model_value[12];
 static char s_joy_value[24];
 static bool s_model_changed;
@@ -198,6 +200,10 @@ static const gw_i18n_entry_t i18n_qaop[] = {
 static const gw_i18n_entry_t i18n_no_rom[] = {
     { "en", "Spectrum ROM not found in /bios/zxspectrum/ (see README)" },
     { "es", "Falta la ROM del Spectrum en /bios/zxspectrum/ (ver README)" }, GW_I18N_END };
+static const gw_i18n_entry_t i18n_fast[] = {
+    { "en", "Fast tape loading" }, { "es", "Carga rapida de cintas" }, GW_I18N_END };
+static const gw_i18n_entry_t i18n_yes[] = { { "en", "Yes" }, { "es", "Si" }, GW_I18N_END };
+static const gw_i18n_entry_t i18n_no[] = { { "en", "No" }, { "es", "No" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_hint[] = {
     { "en", "GAME: keyboard" }, { "es", "GAME: teclado" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_no_game[] = {
@@ -228,6 +234,16 @@ static bool joy_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t
     joy_value();
     strcpy(o->value, s_joy_value);
     return ev == ODROID_DIALOG_ENTER;
+}
+
+static bool fast_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
+    if (ev == ODROID_DIALOG_PREV || ev == ODROID_DIALOG_NEXT || ev == ODROID_DIALOG_ENTER) {
+        s_fast_tape = !s_fast_tape;
+        odroid_settings_app_int32_set("zx_fasttape", s_fast_tape);
+    }
+    snprintf(s_fast_value, sizeof(s_fast_value), "%s", gw_i18n(s_fast_tape ? i18n_yes : i18n_no));
+    strcpy(o->value, s_fast_value);
+    return false;
 }
 
 /* ------------------------------------------------------------------ */
@@ -463,11 +479,14 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
 
     s_model = odroid_settings_app_int32_get("zx_model", 0) % N_MODELS;
     s_joy = odroid_settings_app_int32_get("zx_joy", 0) % N_JOY_OPT;
+    s_fast_tape = odroid_settings_app_int32_get("zx_fasttape", 1) ? 1 : 0;
+    snprintf(s_fast_value, sizeof(s_fast_value), "%s", gw_i18n(s_fast_tape ? i18n_yes : i18n_no));
     model_value();
     joy_value();
     odroid_dialog_choice_t options[] = {
         { 100, gw_i18n(i18n_model), s_model_value, 1, &model_cb },
         { 101, gw_i18n(i18n_joy), s_joy_value, 1, &joy_cb },
+        { 102, gw_i18n(i18n_fast), s_fast_value, 1, &fast_cb },
         ODROID_DIALOG_CHOICE_LAST,
     };
 
@@ -510,6 +529,17 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
         input(joystick);
 
         gw_run_frame();
+
+        /* A tape playing in real time (.tzx): run more frames while ~14 ms
+         * of the 20 ms frame are left, with the keys as they are. Only the
+         * last one is shown and heard. */
+        if (s_fast_tape && Tape::tapeStatus == TAPE_LOADING && !s_kbd_open) {
+            uint32_t t0 = HAL_GetTick();
+            for (int i = 0; i < 40 && Tape::tapeStatus == TAPE_LOADING && HAL_GetTick() - t0 < 14; i++) {
+                wdog_refresh();
+                gw_run_frame();
+            }
+        }
 
         if (draw_frame) {
             draw((uint8_t *)lcd_get_active_buffer());

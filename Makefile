@@ -32,6 +32,13 @@ src/gw/gw_string.cpp
 
 CORE_C_INCLUDES := -Isrc/compat -Isrc/espectrum -Isrc/gw
 OPT := -O2
+
+# ITCM=1 (default): the Z80 and the ULA drawing run from ITCM (espectrum.ld).
+# ITCM=0: everything in RAM_EMU with the SDK's default script.
+ITCM ?= 1
+ifeq ($(ITCM),1)
+CORE_LDSCRIPT := espectrum.ld
+endif
 CORE_LDLIBS := -lm
 
 # Relative path so Docker bind-mounts work (do NOT use $(abspath) — it
