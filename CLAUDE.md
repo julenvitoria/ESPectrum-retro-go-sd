@@ -1,3 +1,41 @@
+# CLAUDE.md — ESPectrum for the Game & Watch
+
+ESPectrum (EremusOne/ESPectrum, a ZX Spectrum emulator for the ESP32) as a
+Retro-Go SD **core**, built on sylverb/retro-go-sd-templates. The template's
+porting and memory guide follows below; this section covers what is
+specific to this port.
+
+## Layout
+
+| Path | What |
+| ---- | ---- |
+| `src/espectrum/` | ESPectrum's emulation, from upstream commit `2a2c335` (Z80, memory, ports, ULA drawing, AY, snapshots, tapes, WD1793). Changes are few and marked `GW_PORT`. |
+| `src/compat/` | Stand-ins for ESP-IDF, FreeRTOS, FabGL and ESP32Lib, plus reduced `OSDMain.h`, `FileUtils.h`, `messages.h` (the upstream ones carry the whole OSD). |
+| `src/gw/gw_esp.cpp` | What ESPectrum.cpp/ESPConfig.cpp/FileUtils.cpp provided: `Config`, `ESPectrum::reset()`, sampling, `gw_run_frame()`, `gw_zx_setup()`, `gw_load_file()`. Shared with the PC build. |
+| `src/gw/gw_zx.cpp` | Console side: entry `app_main_zx`, frame loop, LUT8 picture, sound, buttons, on-screen keyboard, options, save states. |
+| `src/gw/gw_video.cpp` | The 320x240 picture Video.cpp draws, palette, AluBytes table with palette indices. |
+| `src/gw/gw_roms.cpp` | ROMs from `/bios/zxspectrum/` (Fuse names). |
+| `host/` | `make -C host` → `host/zx_host`: the emulation on a PC, no window, PPM frames + WAV. Use it before every console build. |
+| `espectrum.ld` | Template script + ITCM segment (Z80, Video, CPU, Ports). `make ITCM=0` uses the SDK default. |
+
+## Rules
+
+- Keep `src/espectrum/` as close to upstream as possible: fix things in
+  `src/compat/` or `src/gw/` first; when an upstream file must change, wrap
+  it in `#ifdef GW_PORT` and say why.
+- Video.cpp writes pixels in the ESP32's I2S order (2,3,0,1 per word);
+  `gw_video_present()` rotates each word. Do not "fix" the order in
+  Video.cpp or the border code (`brdptr16[x ^ 1]`) breaks.
+- Colours are palette indices 0..16 (`spectrum_colors[i] = i`), CLUT of 32
+  entries: the firmware's darken bit (0x20) needs count == 32.
+- `operator new` is the SDK's bump allocator (never frees): nothing may
+  allocate per frame. `zx_host` prints the allocations made while running.
+- Z80CPP_IS_LITTLE_ENDIAN comes from `z80.h`; `Z80::create()` must run
+  before the first frame (`gw_zx_setup`).
+- Commits are authored by julenvitoria, without co-author lines.
+
+---
+
 # CLAUDE.md — Porting an emulator core (Retro-Go SD)
 
 This repository is a **single-project** template for a Game & Watch
