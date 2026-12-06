@@ -19,8 +19,8 @@ extern "C" {
 #include "odroid_settings.h"
 #include "appid.h"
 #include "rg_storage.h"
-#include "gw_core_bridge.h"
 #include "gw_core_i18n.h"
+#include "gw_core_bridge.h"   /* last: its macros rewrite ACTIVE_FILE, common_emu_state */
 }
 
 #include "ESPectrum.h"
