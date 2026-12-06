@@ -25,6 +25,8 @@ extern const uint32_t gw_zx_palette[17];
 void gw_zx_setup(const char *arch);
 /* Opens a snapshot or a tape (tapes on `tape_model`). */
 bool gw_load_file(const std::string &path, const char *tape_model);
+/* After FileESP::load(path): the tape as it was when the state was saved. */
+void gw_esp_extra_restore(const std::string &esp_path);
 /* One frame of emulation; audioBuffer holds samplesPerFrame u8 samples. */
 void gw_run_frame(void);
 /* Called by ESPectrum::reset() when the model may have changed. */

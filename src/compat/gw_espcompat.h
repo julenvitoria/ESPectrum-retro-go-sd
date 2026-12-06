@@ -47,6 +47,13 @@ static inline void vTaskDelay(uint32_t) {}
 /* Called at the end of every emulated frame (src/gw). */
 void gw_frame_hook(void);
 
+/* Extra state in the ESP snapshot's reserved header (src/gw/gw_esp.cpp):
+ * writes at most 949 bytes at the file position, returns how many. */
+#ifdef __cplusplus
+#include <stdio.h>
+int gw_esp_extra_write(FILE *f);
+#endif
+
 /* esp_timer */
 int64_t esp_timer_get_time(void);
 

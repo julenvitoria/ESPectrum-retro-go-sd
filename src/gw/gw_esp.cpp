@@ -468,4 +468,163 @@ bool gw_load_file(const std::string &path, const char *tape_model) {
     return LoadSnapshot(path, "", "", 0xff);
 }
 
+/* ------------------------------------------------------------------ */
+/* The tape in save states                                             */
+/* ------------------------------------------------------------------ */
+/* ESPectrum's snapshot (.esp, the Retro-Go save state) keeps the machine but
+ * not the tape: a state saved in the middle of a load, or before the next
+ * part of a multi-load game, came back with the tape gone or at its start.
+ * The tape's name, position and player state go in the snapshot's reserved
+ * header (75..1023), and come back after FileESP::load(). */
+
+#define GW_TAPE_MAGIC 0x31505447u   /* "GTP1" */
+
+struct GwTapeState {
+    uint32_t magic;
+    uint16_t size;
+    uint8_t  fileType, status, phase, earBit, romLoading, saveStatus;
+    int32_t  curBlock, numBlocks;
+    uint32_t bufByteCount, playOffset, blkPauseLen, next, blockLen;
+    uint32_t loop_tapeBlockLen, loop_tapebufByteCount, totp, totd, curGDBSymbol;
+    uint64_t current;               /* T-states since tapeStart */
+    int32_t  filePos;
+    int32_t  callBlock;
+    uint16_t syncLen, sync1Len, sync2Len, bit0PulseLen, bit1PulseLen, hdrLong, hdrShort;
+    uint16_t hdrPulses, nLoops, loopStart, callSeq, asp, asd;
+    uint8_t  lastByteUsedBits, endBitMask, curByte, bitMask, loop_first;
+    uint8_t  npp, npd, curGDBPulse, GDBsymbol, nb, curBit, GDBEnd;
+    char     path[160];
+    char     name[96];
+};
+
+int gw_esp_extra_write(FILE *f) {
+    if (Tape::tape == NULL || Tape::tapeFileName == "none")
+        return 0;
+    GwTapeState t;
+    memset(&t, 0, sizeof(t));
+    t.magic = GW_TAPE_MAGIC;
+    t.size = sizeof(t);
+    t.fileType = Tape::tapeFileType;
+    t.status = Tape::tapeStatus;
+    t.phase = Tape::tapePhase;
+    t.earBit = Tape::tapeEarBit;
+    t.romLoading = Tape::romLoading;
+    t.saveStatus = Tape::SaveStatus;
+    t.curBlock = Tape::tapeCurBlock;
+    t.numBlocks = Tape::tapeNumBlocks;
+    t.bufByteCount = Tape::tapebufByteCount;
+    t.playOffset = Tape::tapePlayOffset;
+    t.blkPauseLen = Tape::tapeBlkPauseLen;
+    t.next = Tape::tapeNext;
+    t.blockLen = Tape::tapeBlockLen;
+    t.loop_tapeBlockLen = Tape::loop_tapeBlockLen;
+    t.loop_tapebufByteCount = Tape::loop_tapebufByteCount;
+    t.totp = Tape::totp;
+    t.totd = Tape::totd;
+    t.curGDBSymbol = Tape::curGDBSymbol;
+    t.current = CPU::global_tstates + CPU::tstates - Tape::tapeStart;
+    t.filePos = (int32_t)ftell(Tape::tape);
+    t.callBlock = Tape::callBlock;
+    t.syncLen = Tape::tapeSyncLen;
+    t.sync1Len = Tape::tapeSync1Len;
+    t.sync2Len = Tape::tapeSync2Len;
+    t.bit0PulseLen = Tape::tapeBit0PulseLen;
+    t.bit1PulseLen = Tape::tapeBit1PulseLen;
+    t.hdrLong = Tape::tapeHdrLong;
+    t.hdrShort = Tape::tapeHdrShort;
+    t.hdrPulses = Tape::tapeHdrPulses;
+    t.nLoops = Tape::nLoops;
+    t.loopStart = Tape::loopStart;
+    t.callSeq = Tape::callSeq;
+    t.asp = Tape::asp;
+    t.asd = Tape::asd;
+    t.lastByteUsedBits = Tape::tapeLastByteUsedBits;
+    t.endBitMask = Tape::tapeEndBitMask;
+    t.curByte = Tape::tapeCurByte;
+    t.bitMask = Tape::tapeBitMask;
+    t.loop_first = Tape::loop_first;
+    t.npp = Tape::npp;
+    t.npd = Tape::npd;
+    t.curGDBPulse = Tape::curGDBPulse;
+    t.GDBsymbol = Tape::GDBsymbol;
+    t.nb = Tape::nb;
+    t.curBit = Tape::curBit;
+    t.GDBEnd = Tape::GDBEnd;
+    snprintf(t.path, sizeof(t.path), "%s", Tape::tapeFilePath.c_str());
+    snprintf(t.name, sizeof(t.name), "%s", Tape::tapeFileName.c_str());
+    return fwrite(&t, 1, sizeof(t), f) == sizeof(t) ? (int)sizeof(t) : 0;
+}
+
+/* After FileESP::load(esp_path): puts the tape back where it was. */
+void gw_esp_extra_restore(const std::string &esp_path) {
+    FILE *f = fopen(esp_path.c_str(), "rb");
+    if (!f)
+        return;
+    GwTapeState t;
+    bool ok = fseek(f, 75, SEEK_SET) == 0 && fread(&t, 1, sizeof(t), f) == sizeof(t)
+              && t.magic == GW_TAPE_MAGIC && t.size == sizeof(t);
+    fclose(f);
+    if (!ok)
+        return;
+    t.path[sizeof(t.path) - 1] = 0;
+    t.name[sizeof(t.name) - 1] = 0;
+
+    if (t.fileType == TAPE_FTYPE_TZX)
+        Tape::TZX_Open(t.name, t.path);
+    else
+        Tape::TAP_Open(t.name, t.path);
+    if (Tape::tape == NULL)
+        return;
+
+    Tape::tapeCurBlock = t.curBlock;
+    Tape::tapeNumBlocks = t.numBlocks;
+    Tape::tapebufByteCount = t.bufByteCount;
+    Tape::tapePlayOffset = t.playOffset;
+    Tape::tapeBlkPauseLen = t.blkPauseLen;
+    Tape::tapeNext = t.next;
+    Tape::tapeBlockLen = t.blockLen;
+    Tape::loop_tapeBlockLen = t.loop_tapeBlockLen;
+    Tape::loop_tapebufByteCount = t.loop_tapebufByteCount;
+    Tape::totp = t.totp;
+    Tape::totd = t.totd;
+    Tape::curGDBSymbol = t.curGDBSymbol;
+    Tape::callBlock = t.callBlock;
+    Tape::tapeSyncLen = t.syncLen;
+    Tape::tapeSync1Len = t.sync1Len;
+    Tape::tapeSync2Len = t.sync2Len;
+    Tape::tapeBit0PulseLen = t.bit0PulseLen;
+    Tape::tapeBit1PulseLen = t.bit1PulseLen;
+    Tape::tapeHdrLong = t.hdrLong;
+    Tape::tapeHdrShort = t.hdrShort;
+    Tape::tapeHdrPulses = t.hdrPulses;
+    Tape::nLoops = t.nLoops;
+    Tape::loopStart = t.loopStart;
+    Tape::callSeq = t.callSeq;
+    Tape::asp = t.asp;
+    Tape::asd = t.asd;
+    Tape::tapeLastByteUsedBits = t.lastByteUsedBits;
+    Tape::tapeEndBitMask = t.endBitMask;
+    Tape::tapeCurByte = t.curByte;
+    Tape::tapeBitMask = t.bitMask;
+    Tape::loop_first = t.loop_first;
+    Tape::npp = t.npp;
+    Tape::npd = t.npd;
+    Tape::curGDBPulse = t.curGDBPulse;
+    Tape::GDBsymbol = t.GDBsymbol;
+    Tape::nb = t.nb;
+    Tape::curBit = t.curBit;
+    Tape::GDBEnd = t.GDBEnd;
+    Tape::tapeEarBit = t.earBit;
+    Tape::romLoading = t.romLoading;
+    Tape::SaveStatus = t.saveStatus;
+    if (t.filePos >= 0)
+        fseek(Tape::tape, t.filePos, SEEK_SET);
+    Tape::GetBlock = (t.fileType == TAPE_FTYPE_TZX) ? &Tape::TZX_GetBlock : &Tape::TAP_GetBlock;
+    Tape::tapeStart = CPU::global_tstates + CPU::tstates - t.current;
+    Tape::tapePhase = t.phase;
+    Tape::tapeStatus = t.status;
+    printf("zx: tape %s back at block %d%s\n", t.name, t.curBlock,
+           t.status == TAPE_LOADING ? ", playing" : "");
+}
+
 void delayMicroseconds(int64_t) {}

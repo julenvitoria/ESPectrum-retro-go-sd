@@ -133,7 +133,10 @@ int main(int argc, char **argv) {
 
     gw_zx_setup(model);
 
-    if (game && !gw_load_file(game, model)) {
+    if (game && FileUtils::getLCaseExt(game) == "esp") {
+        if (!FileESP::load(game)) { fprintf(stderr, "could not load %s\n", game); return 1; }
+        gw_esp_extra_restore(game);
+    } else if (game && !gw_load_file(game, model)) {
         fprintf(stderr, "could not load %s\n", game);
         return 1;
     }

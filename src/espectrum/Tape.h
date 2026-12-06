@@ -146,7 +146,18 @@ public:
     uint32_t StartPosition; // Start point of this block?
 };
 
+#ifdef GW_PORT
+// Game & Watch: save states keep the tape's position (src/gw/gw_esp.cpp)
+int gw_esp_extra_write(FILE *f);
+void gw_esp_extra_restore(const std::string &esp_path);
+#endif
+
 class Tape {
+#ifdef GW_PORT
+    friend int ::gw_esp_extra_write(FILE *f);
+    friend void ::gw_esp_extra_restore(const std::string &esp_path);
+#endif
+
 public:
 
     // Tape

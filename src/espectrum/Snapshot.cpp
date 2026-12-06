@@ -835,7 +835,15 @@ bool FileESP::save(string esp_file, bool blockMode) {
     }
 
     // Fill with 0 up to 1024 (reserved ESP header for future use)
+#ifdef GW_PORT
+    // Game & Watch: the tape's position goes in the reserved header (gw_esp.cpp)
+    {
+        int gw_used = gw_esp_extra_write(file);
+        for (int i=gw_used; i < 1024 - 75; i++) writeByteFile(0, file);
+    }
+#else
     for (int i=0; i < 1024 - 75; i++) writeByteFile(0, file); // SNAPSHOT start
+#endif
 
     // SNAPSHOT start
 

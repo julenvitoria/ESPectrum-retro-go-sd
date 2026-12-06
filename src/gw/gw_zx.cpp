@@ -313,7 +313,7 @@ static void submit_audio(void) {
     for (int i = 0; i < len; i++) {
         int32_t x = (int32_t)ESPectrum::audioBuffer[i < n ? i : n - 1] << 8;   /* 0..65280 */
         s_dc += (x - s_dc) >> 9;                                                 /* slow average */
-        int32_t y = ((x - s_dc) * vol) >> 8;
+        int32_t y = ((x - s_dc) * 3 / 2 * vol) >> 8;   /* x1.5: the beeper alone is 97/255 */
         if (y > 32767) y = 32767;
         if (y < -32768) y = -32768;
         buf[i] = (int16_t)y;
@@ -426,7 +426,10 @@ static bool load_game(void) { return gw_load_file(s_path, k_models[s_model]); }
 static bool rg_save(const char *path) { return path && FileESP::save(path); }
 static bool rg_load(const char *path) {
     bool ok = path && FileESP::load(path);
-    if (ok) audio_restart();
+    if (ok) {
+        gw_esp_extra_restore(path);
+        audio_restart();
+    }
     return ok;
 }
 static void *rg_screenshot(void) {
