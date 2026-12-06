@@ -115,10 +115,16 @@ void Config::setJoyMap(uint8_t, uint8_t) {}
 void Config::requestMachine(string newArch, string newRomSet) {
     (void)newRomSet;
     arch = newArch;
+    /* Without its ROMs, +2A runs as a 128K. */
+    if (arch == "+2A" && !gw_rom_available(GW_ROM_PLUS2A)) arch = "128K";
     port254default = 0xff;
     if (arch == "48K") {
         romSet = romSet48 = "48K";
-        MemESP::rom[0] = (uint8_t *) gw_rom(GW_ROM_48K, 0);
+        /* without 48.rom, the 128K's second ROM is the same 48 BASIC */
+        if (!gw_rom_available(GW_ROM_48K) && gw_rom_available(GW_ROM_128K))
+            MemESP::rom[0] = (uint8_t *) gw_rom(GW_ROM_128K, 1);
+        else
+            MemESP::rom[0] = (uint8_t *) gw_rom(GW_ROM_48K, 0);
     } else if (arch == "128K") {
         romSet = romSet128 = "128K";
         MemESP::rom[0] = (uint8_t *) gw_rom(GW_ROM_128K, 0);
@@ -129,8 +135,11 @@ void Config::requestMachine(string newArch, string newRomSet) {
             MemESP::rom[i] = (uint8_t *) gw_rom(GW_ROM_PLUS2A, i);
     } else if (arch == "Pentagon") {
         romSet = "Pentagon";
-        MemESP::rom[0] = (uint8_t *) gw_rom(GW_ROM_PENTAGON, 0);
-        MemESP::rom[1] = (uint8_t *) gw_rom(GW_ROM_PENTAGON, 1);
+        /* (128K SNA snapshots open as Pentagon, as in ESPectrum; without the
+           Pentagon ROMs the 128K ones are close enough to run them) */
+        int set = gw_rom_available(GW_ROM_PENTAGON) ? GW_ROM_PENTAGON : GW_ROM_128K;
+        MemESP::rom[0] = (uint8_t *) gw_rom(set, 0);
+        MemESP::rom[1] = (uint8_t *) gw_rom(set, 1);
     } else {
         /* TK90X/TK95/+3: not offered on the Game & Watch; fall back to 48K */
         arch = "48K";

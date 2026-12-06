@@ -18,6 +18,7 @@ extern "C" {
 #include "odroid_overlay.h"
 #include "odroid_settings.h"
 #include "appid.h"
+#include "rg_storage.h"
 #include "gw_core_bridge.h"
 #include "gw_core_i18n.h"
 }
@@ -86,7 +87,13 @@ extern "C" int fscanf(FILE *f, const char *fmt, ...) {
     return n;
 }
 
-std::string gw_tmp_dir(void) { return std::string("/retro-go/tmp/"); }
+/* The tape code writes an index of the tape's blocks here (tapinfo). */
+#define TMP_DIR "/retro-go/espectrum"
+std::string gw_tmp_dir(void) {
+    if (!rg_storage_exists(TMP_DIR))
+        rg_storage_mkdir(TMP_DIR);
+    return std::string(TMP_DIR);
+}
 
 void gw_frame_hook(void) { wdog_refresh(); }
 

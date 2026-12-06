@@ -40,7 +40,7 @@ int64_t esp_timer_get_time(void) {
     return (int64_t)tv.tv_sec * 1000000 + tv.tv_usec;
 }
 void gw_message(const char *msg, int level) { fprintf(stderr, "[osd %d] %s\n", level, msg); }
-std::string gw_tmp_dir(void) { return std::string("/tmp/"); }
+std::string gw_tmp_dir(void) { return std::string("/tmp"); }
 void gw_frame_hook(void) {}
 void gw_machine_changed(void) { fprintf(stderr, "[zx] machine %s, %d samples/frame\n", Config::arch.c_str(), ESPectrum::samplesPerFrame); }
 
