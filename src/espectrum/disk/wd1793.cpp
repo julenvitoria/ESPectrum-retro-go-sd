@@ -1499,6 +1499,14 @@ bool rvmWD1793InsertDisk(rvmWD1793 *wd, unsigned char UnitNum, std::string Filen
     wd->disk[UnitNum] = (rvmwdDisk *) heap_caps_calloc(1, sizeof(rvmwdDisk), MALLOC_CAP_8BIT);
 
     wd->disk[UnitNum]->Diskfile = fopen(Filename.c_str(), "r+b");
+#ifdef GW_PORT
+    // Game & Watch: a disk that cannot be opened for writing still runs
+    bool gw_read_only = false;
+    if (wd->disk[UnitNum]->Diskfile == NULL) {
+        wd->disk[UnitNum]->Diskfile = fopen(Filename.c_str(), "rb");
+        gw_read_only = true;
+    }
+#endif
     if (wd->disk[UnitNum]->Diskfile == NULL) {
       wdDiskEject(wd,UnitNum);
       return false;
@@ -1521,7 +1529,11 @@ bool rvmWD1793InsertDisk(rvmWD1793 *wd, unsigned char UnitNum, std::string Filen
     } else {
 
         wd->disk[UnitNum]->IsSCLFile = false;
+#ifdef GW_PORT
+        wd->disk[UnitNum]->writeprotect = gw_read_only;
+#else
         wd->disk[UnitNum]->writeprotect = 0; // Maybe I should consider that TRD files are loaded read only by default and add an option to open them read/write
+#endif
         wd->disk[UnitNum]->sclDataOffset = 0;
 
         fseek(wd->disk[UnitNum]->Diskfile,2048 + 227,SEEK_SET);

@@ -22,6 +22,7 @@
 #include "AudioIn.h"
 #include "Z80_JLS/z80.h"
 #include "gw_port.h"
+#include "gw_keys.h"
 #include "Snapshot.h"
 
 using namespace std;
@@ -401,7 +402,35 @@ IRAM_ATTR void ESPectrum::COVOXGetSample() {
 /* One frame of emulation, then the frame's audio, as ESPectrum::loop()
  * and audioTask() did between them. Leaves samplesPerFrame unsigned 8-bit
  * samples in audioBuffer. */
+static std::string s_disk_path;   /* the TR-DOS disk in drive A, if any */
+
+/* Keys typed by the core itself (TR-DOS's RUN): one step a frame. Each step
+ * is a key (zx_keys index) held for some frames, or -1 for a pause. */
+struct AutoStep { int8_t key; uint8_t frames; };
+static AutoStep s_auto[8];
+static int s_auto_n, s_auto_i, s_auto_left;
+
+static void autotype(const AutoStep *steps, int n) {
+    s_auto_n = n < 8 ? n : 8;
+    memcpy(s_auto, steps, s_auto_n * sizeof(AutoStep));
+    s_auto_i = 0;
+    s_auto_left = s_auto_n ? s_auto[0].frames : 0;
+}
+
+static void autotype_frame(void) {
+    while (s_auto_i < s_auto_n && s_auto_left == 0) {
+        if (++s_auto_i < s_auto_n) s_auto_left = s_auto[s_auto_i].frames;
+    }
+    if (s_auto_i >= s_auto_n)
+        return;
+    int k = s_auto[s_auto_i].key;
+    if (k >= 0)
+        Ports::port[zx_keys[k].row] &= ~(1 << zx_keys[k].bit);
+    s_auto_left--;
+}
+
 void gw_run_frame(void) {
+    autotype_frame();
     CPU::loop();
 
     int n = ESPectrum::samplesPerFrame;
@@ -465,6 +494,25 @@ bool gw_load_file(const std::string &path, const char *tape_model) {
         }
         return true;
     }
+    s_disk_path.clear();
+    if (ext == "trd" || ext == "scl") {
+        /* A TR-DOS disk: Pentagon with the Beta Disk, reset into TR-DOS and
+           RUN (R in K mode) + ENTER, which starts the disk's "boot". */
+        if (!gw_rom_available(GW_ROM_TRDOS))
+            return false;
+        Config::requestMachine("Pentagon", "");
+        ESPectrum::reset();
+        if (!rvmWD1793InsertDisk(&ESPectrum::fdd, 0, path))
+            return false;
+        s_disk_path = path;
+        MemESP::romLatch = 1;
+        MemESP::romInUse = 4;
+        MemESP::ramCurrent[0] = MemESP::rom[MemESP::romInUse];
+        ESPectrum::trdos = true;
+        static const AutoStep run[] = { { -1, 100 }, { 13, 4 }, { -1, 6 }, { 29, 4 } };  /* R, ENTER */
+        autotype(run, 4);
+        return true;
+    }
     return LoadSnapshot(path, "", "", 0xff);
 }
 
@@ -497,7 +545,26 @@ struct GwTapeState {
     char     name[96];
 };
 
+#define GW_DISK_MAGIC 0x314b4447u   /* "GDK1" */
+struct GwDiskState { uint32_t magic; uint16_t size; char path[200]; };
+
+int gw_tape_write(FILE *f);
+
 int gw_esp_extra_write(FILE *f) {
+    int n = gw_tape_write(f);
+    if (!s_disk_path.empty()) {
+        GwDiskState d;
+        memset(&d, 0, sizeof(d));
+        d.magic = GW_DISK_MAGIC;
+        d.size = sizeof(d);
+        snprintf(d.path, sizeof(d.path), "%s", s_disk_path.c_str());
+        if (fwrite(&d, 1, sizeof(d), f) == sizeof(d))
+            n += sizeof(d);
+    }
+    return n;
+}
+
+int gw_tape_write(FILE *f) {
     if (Tape::tape == NULL || Tape::tapeFileName == "none")
         return 0;
     GwTapeState t;
@@ -563,6 +630,14 @@ void gw_esp_extra_restore(const std::string &esp_path) {
     GwTapeState t;
     bool ok = fseek(f, 75, SEEK_SET) == 0 && fread(&t, 1, sizeof(t), f) == sizeof(t)
               && t.magic == GW_TAPE_MAGIC && t.size == sizeof(t);
+    GwDiskState d;
+    if (fseek(f, ok ? 75 + (long)sizeof(t) : 75, SEEK_SET) == 0 && fread(&d, 1, sizeof(d), f) == sizeof(d)
+        && d.magic == GW_DISK_MAGIC && d.size == sizeof(d)) {
+        d.path[sizeof(d.path) - 1] = 0;
+        bool in = rvmWD1793InsertDisk(&ESPectrum::fdd, 0, d.path);
+        s_disk_path = in ? d.path : "";
+        printf("zx: disk %s back in drive A%s\n", d.path, in ? "" : " (could not open it)");
+    }
     fclose(f);
     if (!ok)
         return;

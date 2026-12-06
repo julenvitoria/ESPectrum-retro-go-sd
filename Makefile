@@ -140,7 +140,7 @@ pack: $(TARGET_BIN) $(PAD_LOGO) $(HEADER_LOGO)
 	$(V)python3 $(PACK_CORE) \
 		--elf $(TARGET_ELF) --bin $(TARGET_BIN) \
 		--system-name "ZX Spectrum" --dirname zxspectrum \
-		--extensions "z80 sna sp tap tzx" \
+		--extensions "z80 sna sp tap tzx trd scl" \
 		--core-name "ESPectrum" \
 		--version "$(CORE_VERSION)" \
 		--pad-logo $(PAD_LOGO) \

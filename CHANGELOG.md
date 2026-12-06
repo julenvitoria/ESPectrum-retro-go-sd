@@ -13,6 +13,8 @@ tags match a section heading (CI uses that section as the release notes).
 - Snapshots `.z80`, `.sna`, `.sp`; tapes `.tap` (instant) and `.tzx` (real
   time, sped up while loading).
 - Retro-Go save states (ESPectrum's own snapshot format).
+- TR-DOS disks `.trd` and `.scl` on the Pentagon: reset into TR-DOS and
+  RUN typed by the core; the disk goes back in after a save state.
 - On-screen keyboard (GAME); joystick as Kempston, Sinclair, Cursor or
   QAOP + Space; B = ENTER, TIME = SPACE.
 - Options: model for tapes, joystick type, the keys of B and TIME (per

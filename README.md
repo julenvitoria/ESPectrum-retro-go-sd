@@ -21,7 +21,10 @@ console side (screen, sound, buttons, keyboard, menus and save states).
 - **Tapes** `.tap`: loaded instantly (ESPectrum's flash load types
   `LOAD ""` by itself). `.tzx`: played as a real tape, sped up while it
   loads (see the options).
-- **Retro-Go save states**, with previews.
+- **TR-DOS disks** `.trd`, `.scl`: opened on a Pentagon with the Beta Disk,
+  which starts the disk by itself (TR-DOS, `RUN`). Needs `trdos.rom`.
+- **Retro-Go save states**, with previews. They keep the tape's position
+  and the disk in the drive.
 - An **on-screen keyboard** with the Spectrum's 40 keys.
 - Joystick: **Kempston**, **Sinclair**, **Cursor** or **QAOP + Space**.
 

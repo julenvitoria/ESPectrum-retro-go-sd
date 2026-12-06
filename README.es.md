@@ -21,7 +21,10 @@ la consola (pantalla, sonido, botones, teclado, menús y save states).
 - **Cintas** `.tap`: cargan al instante (la carga rápida de ESPectrum
   teclea `LOAD ""` sola). `.tzx`: suenan como una cinta de verdad,
   aceleradas mientras cargan (ver las opciones).
-- **Save states de Retro-Go**, con vista previa.
+- **Discos TR-DOS** `.trd`, `.scl`: se abren en un Pentagon con la Beta
+  Disk, que arranca el disco solo (TR-DOS, `RUN`). Hace falta `trdos.rom`.
+- **Save states de Retro-Go**, con vista previa. Guardan por dónde va la
+  cinta y el disco que hay en la unidad.
 - Un **teclado en pantalla** con las 40 teclas del Spectrum.
 - Joystick: **Kempston**, **Sinclair**, **Cursor** o **QAOP + Espacio**.
 
