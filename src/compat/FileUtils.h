@@ -55,7 +55,15 @@ public:
 #define SNA_128K_SIZE2 147487
 #define SNA_2A3_SIZE1 131121
 
+/* Byte-by-byte readers (snapshots, tapes): feed the watchdog now and then,
+ * as a .z80 or a long tape index can take a while through FatFs. */
+static inline void gw_read_tick(void) {
+    static unsigned n;
+    if (!(++n & 0x3fff)) gw_frame_hook();
+}
+
 static inline uint8_t readByteFile(FILE *f) {
+    gw_read_tick();
     uint8_t result;
     if (fread(&result, 1, 1, f) != 1)
         return -1;
