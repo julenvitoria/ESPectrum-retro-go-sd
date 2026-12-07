@@ -117,7 +117,9 @@ int main(int argc, char **argv) {
     const char *save_at = NULL;
     int fast_tape = 0;
     const char *insert_at = NULL;
-    int restart_at = -1;            /* frame to open the game again (Restart option) */   /* "frame:file": put that tape in then */              /* extra frames per frame while a tape plays */     /* "frame:file.esp|.sna": save a state there */
+    int restart_at = -1;
+    int autoscroll = 0;             /* answer "scroll?" (Y) when the ROM sits waiting for a key */
+    int in_rom = 0, scroll_key = 0;            /* frame to open the game again (Restart option) */   /* "frame:file": put that tape in then */              /* extra frames per frame while a tape plays */     /* "frame:file.esp|.sna": save a state there */
     int frames = 500, every = 50;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--root")) root = argv[++i];
@@ -130,6 +132,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--fast-tape")) fast_tape = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--insert")) insert_at = argv[++i];
         else if (!strcmp(argv[i], "--zoom")) g_zoom = 1;
+        else if (!strcmp(argv[i], "--autoscroll")) autoscroll = 1;
         else if (!strcmp(argv[i], "--restart")) restart_at = atoi(argv[++i]);
         else game = argv[i];
     }
@@ -171,7 +174,16 @@ int main(int argc, char **argv) {
         }
         if (insert_at && fr == atoi(insert_at))
             fprintf(stderr, "[zx] insert %s: %d\n", strchr(insert_at, ':') + 1, gw_insert_tape(strchr(insert_at, ':') + 1));
+        if (autoscroll && scroll_key > 0) {
+            Ports::port[zx_keys[zx_key_find("Y")].row] &= ~(1 << zx_keys[zx_key_find("Y")].bit);
+            scroll_key--;
+        }
         gw_run_frame();
+        if (autoscroll) {
+            uint16_t pc = Z80::getRegPC();
+            in_rom = (pc < 0x4000) ? in_rom + 1 : 0;
+            if (in_rom == 25) scroll_key = 2;      /* half a second in the ROM: a key wait */
+        }
         for (int i = 0; i < fast_tape && Tape::tapeStatus == TAPE_LOADING; i++)
             gw_run_frame();
         if (save_at && fr == atoi(save_at)) {
