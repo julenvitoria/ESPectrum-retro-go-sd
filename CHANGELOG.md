@@ -16,7 +16,8 @@ tags match a section heading (CI uses that section as the release notes).
   to the player's play key).
 - Retro-Go save states (ESPectrum's own snapshot format).
 - TR-DOS disks `.trd` and `.scl` on the Pentagon: reset into TR-DOS and
-  RUN typed by the core; the disk goes back in after a save state.
+  RUN typed by the core once the editor is up (`RUN "name"` with the
+  first BASIC program when the disk has no `boot`); the disk goes back in after a save state.
 - On-screen keyboard (GAME); joystick as Kempston, Sinclair, Cursor or
   QAOP + Space; B = ENTER, TIME = SPACE.
 - Options: model for tapes, joystick type, the keys of B and TIME (per

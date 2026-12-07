@@ -406,27 +406,124 @@ static std::string s_disk_path;   /* the TR-DOS disk in drive A, if any */
 
 /* Keys typed by the core itself (TR-DOS's RUN): one step a frame. Each step
  * is a key (zx_keys index) held for some frames, or -1 for a pause. */
-struct AutoStep { int8_t key; uint8_t frames; };
-static AutoStep s_auto[8];
-static int s_auto_n, s_auto_i, s_auto_left;
+/* Typed keys: each step holds key (+ mod) for `frames` frames; key -1 is
+ * a pause. A step with `cursor` first waits for the editor, its flashing
+ * cursor in the lower screen's attributes: keys pressed while TR-DOS is
+ * still starting are read and thrown away. */
+struct AutoStep { int8_t key, mod; uint8_t frames; bool cursor; };   /* key/mod -1: none */
+enum { AUTO_MAX = 48, CURSOR_TIMEOUT = 750 };
+static AutoStep s_auto[AUTO_MAX];
+static int s_auto_n, s_auto_i, s_auto_left, s_cursor_wait;
 
 static void autotype(const AutoStep *steps, int n) {
-    s_auto_n = n < 8 ? n : 8;
+    s_auto_n = n < AUTO_MAX ? n : AUTO_MAX;
     memcpy(s_auto, steps, s_auto_n * sizeof(AutoStep));
     s_auto_i = 0;
     s_auto_left = s_auto_n ? s_auto[0].frames : 0;
+    s_cursor_wait = 0;
+}
+
+static bool editor_cursor(void) {
+    for (int a = 0x5A00; a < 0x5B00; a++)
+        if (MemESP::readbyte(a) & 0x80)
+            return true;
+    return false;
 }
 
 static void autotype_frame(void) {
-    while (s_auto_i < s_auto_n && s_auto_left == 0) {
-        if (++s_auto_i < s_auto_n) s_auto_left = s_auto[s_auto_i].frames;
+    while (s_auto_i < s_auto_n) {
+        AutoStep &st = s_auto[s_auto_i];
+        if (st.cursor && s_cursor_wait >= 0) {
+            if (++s_cursor_wait > CURSOR_TIMEOUT) {     /* no editor: give up */
+                s_auto_n = 0;
+                return;
+            }
+            if (!editor_cursor())
+                return;
+            s_cursor_wait = -1;
+        }
+        if (s_auto_left > 0) {
+            for (int k : { (int)st.key, (int)st.mod })
+                if (k >= 0)
+                    Ports::port[zx_keys[k].row] &= ~(1 << zx_keys[k].bit);
+            s_auto_left--;
+            return;
+        }
+        if (++s_auto_i < s_auto_n) {
+            s_auto_left = s_auto[s_auto_i].frames;
+            s_cursor_wait = 0;
+        }
     }
-    if (s_auto_i >= s_auto_n)
-        return;
-    int k = s_auto[s_auto_i].key;
-    if (k >= 0)
-        Ports::port[zx_keys[k].row] &= ~(1 << zx_keys[k].bit);
-    s_auto_left--;
+}
+
+/* A TR-DOS disk's catalogue: whether it has a BASIC "boot", else the name
+ * of its first BASIC program (trailing spaces cut). .trd: 16-byte entries
+ * from offset 0; .scl: "SINCLAIR", a count, then 14-byte entries. */
+static bool trdos_catalog(const std::string &path, bool scl, bool *boot, char first[9]) {
+    *boot = false;
+    first[0] = 0;
+    FILE *f = fopen(path.c_str(), "rb");
+    if (!f)
+        return false;
+    uint8_t e[16];
+    int count = 128, size = 16;
+    if (scl) {
+        uint8_t h[9];
+        if (fread(h, 1, 9, f) != 9) { fclose(f); return false; }
+        count = h[8];
+        size = 14;
+    }
+    for (int i = 0; i < count && fread(e, 1, size, f) == (size_t)size; i++) {
+        if (!scl && e[0] == 0)
+            break;
+        if (e[0] == 1 || e[8] != 'B')
+            continue;
+        if (!memcmp(e, "boot    ", 8))
+            *boot = true;
+        else if (!first[0]) {
+            memcpy(first, e, 8);
+            first[8] = 0;
+            for (int j = 7; j >= 0 && first[j] == ' '; j--)
+                first[j] = 0;
+        }
+    }
+    fclose(f);
+    return true;
+}
+
+/* RUN (R in K mode), or RUN "name" when the disk has no "boot", + ENTER. */
+static void trdos_autorun(const std::string &path, bool scl) {
+    bool boot;
+    char name[9];
+    AutoStep st[AUTO_MAX];
+    int n = 0;
+    st[n++] = { -1, -1, 10, true };                 /* the editor is up */
+    st[n++] = { 13, -1, 3, false };                 /* R: RUN */
+    st[n++] = { -1, -1, 6, false };
+    if (trdos_catalog(path, scl, &boot, name) && !boot && name[0]) {
+        AutoStep q[20];
+        int m = 0;
+        bool ok = true;
+        q[m++] = { 19, ZX_KEY_SYM, 3, false };      /* SYM+P: " */
+        q[m++] = { -1, -1, 6, false };
+        for (const char *c = name; *c && ok; c++) {
+            char u = *c >= 'a' && *c <= 'z' ? *c - 32 : *c;
+            char lbl[2] = { u, 0 };
+            int k = u == ' ' ? ZX_KEY_SPACE : zx_key_find(lbl);
+            if (k < 0) { ok = false; break; }
+            q[m++] = { (int8_t)k, (int8_t)(*c >= 'A' && *c <= 'Z' ? ZX_KEY_CAPS : -1), 3, false };
+            q[m++] = { -1, -1, 6, false };
+        }
+        q[m++] = { 19, ZX_KEY_SYM, 3, false };
+        q[m++] = { -1, -1, 6, false };
+        if (ok) {
+            memcpy(&st[n], q, m * sizeof(AutoStep));
+            n += m;
+            printf("zx: no boot on the disk, RUN \"%s\"\n", name);
+        }
+    }
+    st[n++] = { ZX_KEY_ENTER, -1, 3, false };
+    autotype(st, n);
 }
 
 /* ------------------------------------------------------------------ */
@@ -565,7 +662,7 @@ bool gw_load_file(const std::string &path, const char *tape_model) {
     s_disk_path.clear();
     if (ext == "trd" || ext == "scl") {
         /* A TR-DOS disk: Pentagon with the Beta Disk, reset into TR-DOS and
-           RUN (R in K mode) + ENTER, which starts the disk's "boot". */
+           RUN + ENTER (trdos_autorun). */
         if (!gw_rom_available(GW_ROM_TRDOS))
             return false;
         Config::requestMachine("Pentagon", "");
@@ -577,8 +674,7 @@ bool gw_load_file(const std::string &path, const char *tape_model) {
         MemESP::romInUse = 4;
         MemESP::ramCurrent[0] = MemESP::rom[MemESP::romInUse];
         ESPectrum::trdos = true;
-        static const AutoStep run[] = { { -1, 100 }, { 13, 4 }, { -1, 6 }, { 29, 4 } };  /* R, ENTER */
-        autotype(run, 4);
+        trdos_autorun(path, ext == "scl");
         return true;
     }
     return LoadSnapshot(path, "", "", 0xff);
