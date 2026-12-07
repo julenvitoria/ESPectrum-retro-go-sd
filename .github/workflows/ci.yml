@@ -42,6 +42,8 @@ jobs:
             "https://github.com/xpack-dev-tools/arm-none-eabi-gcc-xpack/releases/download/v$XPACK/xpack-arm-none-eabi-gcc-$XPACK-linux-x64.tar.gz"
           tar -xf toolchain.tar.gz -C "$RUNNER_TEMP"
           echo "GCC_PATH=$RUNNER_TEMP/xpack-arm-none-eabi-gcc-$XPACK/bin" >> "$GITHUB_ENV"
+          # The packer calls arm-none-eabi-nm from the PATH.
+          echo "$RUNNER_TEMP/xpack-arm-none-eabi-gcc-$XPACK/bin" >> "$GITHUB_PATH"
 
       - name: Build
         run: make -j"$(nproc)" all
