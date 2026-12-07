@@ -1,32 +1,31 @@
 name: Build
 
-on:
-  push:
-    branches:
-      - main
-    tags:
-      - 'v*'
-  pull_request:
-    branches:
-      - main
+# Builds espectrum.bin on every push (any branch: the test builds can be
+# downloaded from the run, laid out as on the SD card) with the same
+# compiler the console builds are made with. For a tag the zip to unpack
+# at the root of the SD card and the debug zip (ELF + map) are attached to
+# the release: to the one made by hand on GitHub if there is one (its text
+# is kept, the file list is added at the end), or to a new one.
 
-# Cancel superseded runs on the same ref (keeps PR feedback fast).
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+permissions:
+  contents: write
+
 concurrency:
   group: build-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  # Keep in sync with Makefile RELEASE_VERSION / firmware DOCKER_IMAGE.
-  DOCKER_IMAGE: sylverb/retro-go-sd-builder:v1.5
+  # The compiler the files tested on the console are built with.
+  XPACK: 15.2.1-1.1
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    outputs:
-      project_kind: ${{ steps.meta.outputs.project_kind }}
-      packed_bin: ${{ steps.meta.outputs.packed_bin }}
-      target_elf: ${{ steps.meta.outputs.target_elf }}
-      target_map: ${{ steps.meta.outputs.target_map }}
 
     steps:
       - name: Checkout
@@ -36,95 +35,45 @@ jobs:
           # Full history + tags so `git describe --tags --dirty` works for CORE_VERSION.
           fetch-depth: 0
 
-      - name: Read project metadata
-        id: meta
+      - name: Install tools
         run: |
-          set -euo pipefail
-          PROJECT_KIND="$(make --no-print-directory -f Makefile print-PROJECT_KIND)"
-          PACKED_BIN="$(make --no-print-directory -f Makefile print-PACKED_BIN)"
-          TARGET_ELF="$(make --no-print-directory -f Makefile print-TARGET_ELF)"
-          TARGET_MAP="$(make --no-print-directory -f Makefile print-TARGET_MAP)"
-          echo "project_kind=${PROJECT_KIND}" >> "${GITHUB_OUTPUT}"
-          echo "packed_bin=${PACKED_BIN}" >> "${GITHUB_OUTPUT}"
-          echo "target_elf=${TARGET_ELF}" >> "${GITHUB_OUTPUT}"
-          echo "target_map=${TARGET_MAP}" >> "${GITHUB_OUTPUT}"
-          echo "PROJECT_KIND=${PROJECT_KIND}"
-          echo "PACKED_BIN=${PACKED_BIN}"
-          echo "TARGET_ELF=${TARGET_ELF}"
-          echo "TARGET_MAP=${TARGET_MAP}"
+          python3 -m pip install pillow
+          wget -q -O toolchain.tar.gz \
+            "https://github.com/xpack-dev-tools/arm-none-eabi-gcc-xpack/releases/download/v$XPACK/xpack-arm-none-eabi-gcc-$XPACK-linux-x64.tar.gz"
+          tar -xf toolchain.tar.gz -C "$RUNNER_TEMP"
+          echo "GCC_PATH=$RUNNER_TEMP/xpack-arm-none-eabi-gcc-$XPACK/bin" >> "$GITHUB_ENV"
 
-      - name: Build (Docker)
-        run: |
-          docker run --rm --user "$(id -u):$(id -g)" \
-            -v "${{ github.workspace }}:/opt/workdir" \
-            -w /opt/workdir \
-            "${{ env.DOCKER_IMAGE }}" \
-            make --no-print-directory -j"$(nproc)" all
+      - name: Build
+        run: make -j"$(nproc)" all
 
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-artifacts
-          path: |
-            ${{ steps.meta.outputs.packed_bin }}
-            ${{ steps.meta.outputs.target_elf }}
-            ${{ steps.meta.outputs.target_map }}
-          if-no-files-found: error
-
-  release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          # Full history + tags so `git describe --tags --dirty` works for CORE_VERSION.
-          fetch-depth: 0
-
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: build-artifacts
-          path: dist
-
-      - name: Stage release assets
-        run: |
-          set -euo pipefail
-          PACKED_BIN="${{ needs.build.outputs.packed_bin }}"
-          TARGET_ELF="${{ needs.build.outputs.target_elf }}"
-          TARGET_MAP="${{ needs.build.outputs.target_map }}"
-          # Artifact download preserves relative paths under dist/.
-          python3 scripts/stage_release.py \
-            --bin "dist/${PACKED_BIN}" \
-            --elf "dist/${TARGET_ELF}" \
-            --map "dist/${TARGET_MAP}" \
-            --tag "${GITHUB_REF_NAME}" \
-            --out release \
-            --docker-image "${{ env.DOCKER_IMAGE }}"
-
-      - name: Create GitHub Release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Stage the SD files and the release zips
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
-          mapfile -t names < release/release-files.txt
-          files=()
-          for name in "${names[@]}"; do
-            files+=("release/${name}")
-          done
-          # A release made by hand on GitHub (which creates the tag) keeps its
-          # own text: the files are only attached to it.
-          if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release upload "${TAG}" --clobber "${files[@]}"
-          else
-            gh release create "${TAG}" \
-              --title "${TAG}" \
-              --notes-file release/RELEASE_NOTES.md \
-              "${files[@]}"
-          fi
+          [[ "${GITHUB_REF}" == refs/tags/* ]] || TAG="$(git describe --tags --always --dirty)"
+          python3 scripts/stage_release.py --tag "${TAG}" --out release
+          mkdir -p sd
+          python3 -c "import zipfile,glob; zipfile.ZipFile([z for z in glob.glob('release/*.zip') if not z.endswith('-debug.zip')][0]).extractall('sd')"
+          {
+            echo
+            echo "---"
+            echo
+            echo "Files: \`$(sed -n 1p release/release-files.txt)\` (unzip it onto the root of the SD card: \`cores/espectrum.bin\` and the Amstrad ROMs in \`bios/zxspectrum/\`) and \`$(sed -n 2p release/release-files.txt)\` (ELF + linker map, for crash addresses). Built with arm-none-eabi-gcc xPack ${XPACK}."
+          } > release/notes-append.md
+          cat release/notes-append.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: espectrum-retro-go-sd-${{ github.sha }}
+          path: sd/
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/*.zip
+          body_path: release/notes-append.md
+          append_body: true
