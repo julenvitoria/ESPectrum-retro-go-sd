@@ -1538,6 +1538,14 @@ bool rvmWD1793InsertDisk(rvmWD1793 *wd, unsigned char UnitNum, std::string Filen
 
         fseek(wd->disk[UnitNum]->Diskfile,2048 + 227,SEEK_SET);
         fread(&diskType,1,1,wd->disk[UnitNum]->Diskfile);
+#ifdef GW_PORT
+        // A disk whose sector 9 has no type (some images): go by its size
+        if (diskType < 0x16 || diskType > 0x19) {
+            fseek(wd->disk[UnitNum]->Diskfile, 0, SEEK_END);
+            long n = ftell(wd->disk[UnitNum]->Diskfile);
+            diskType = n > 80 * 16 * 256 ? 0x16 : n > 40 * 16 * 256 ? 0x18 : 0x19;
+        }
+#endif
 
     }
 

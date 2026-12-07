@@ -18,6 +18,8 @@ tags match a section heading (CI uses that section as the release notes).
   own starts playing when that loader waits for it (ESPectrum leaves that
   to the player's play key).
 - Retro-Go save states (ESPectrum's own snapshot format).
+- `.z80` snapshots marked SamRam open as 48K, and TR-DOS disks whose
+  catalogue has no disk type open by their size (ESPectrum refuses both).
 - TR-DOS disks `.trd` and `.scl` on the Pentagon: reset into TR-DOS and
   RUN typed by the core once the editor is up (`RUN "name"` with the
   first BASIC program when the disk has no `boot`); the disk goes back in after a save state.

@@ -1146,6 +1146,9 @@ bool FileZ80::load(string z80_fn) {
             if (mch == 0) z80_arch = "48K";
             if (mch == 1) z80_arch = "48K"; // + if1
             // if (mch == 2) z80_arch = "SAMRAM";
+#ifdef GW_PORT
+            if (mch == 2) z80_arch = "48K";  // SamRam: a 48K with extra ROM/RAM games do not use
+#endif
             if (mch == 3) z80_arch = "128K";
             if (mch == 4) z80_arch = "128K"; // + if1
         }
@@ -1153,6 +1156,9 @@ bool FileZ80::load(string z80_fn) {
             if (mch == 0) z80_arch = "48K";
             if (mch == 1) z80_arch = "48K"; // + if1
             // if (mch == 2) z80_arch = "SAMRAM";
+#ifdef GW_PORT
+            if (mch == 2) z80_arch = "48K";  // SamRam: a 48K with extra ROM/RAM games do not use
+#endif
             if (mch == 3) z80_arch = "48K"; // + mgt
             if (mch == 4) z80_arch = "128K";
             if (mch == 5) z80_arch = "128K"; // + if1
