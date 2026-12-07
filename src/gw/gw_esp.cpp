@@ -596,11 +596,55 @@ static void tape_autoplay_frame(void) {
     }
 }
 
+/* ------------------------------------------------------------------ */
+/* 128K games on tapes opened on a 48K                                 */
+/* ------------------------------------------------------------------ */
+/* A tape opens on the model of the options (48K by default). A game that
+ * needs a 128K resets the 48K once it has loaded a block or two: the ROM's
+ * "(c) 1982 Sinclair Research Ltd" on the last line. Then the tape opens
+ * again on a 128K, once. */
+
+static std::string s_tape_path;
+static bool s_tape_retry;            /* armed by a 48K tape load */
+static unsigned s_tape_loaded_at;
+
+static bool copyright_48_on_screen(void) {
+    static const char msg[] = "\x7f 1982 Sinclair";
+    const uint8_t *font = MemESP::rom[0] + 0x3D00;
+    for (int col = 0; msg[col]; col++) {
+        int c = (uint8_t)msg[col] - 32;
+        for (int y = 0; y < 8; y++) {
+            int py = 23 * 8 + y;
+            int a = 0x4000 | ((py & 0xC0) << 5) | ((py & 7) << 8) | ((py & 0x38) << 2) | col;
+            if (MemESP::readbyte(a) != font[c * 8 + y])
+                return false;
+        }
+    }
+    return true;
+}
+
+static void tape_model_frame(void) {
+    if (!s_tape_retry || (s_frame & 15))
+        return;
+    if (s_frame - s_tape_loaded_at > 50 * 300 || !Z80Ops::is48) {   /* 5 minutes */
+        s_tape_retry = false;
+        return;
+    }
+    if (Z80::getRegPC() < 0x4000 && copyright_48_on_screen()) {
+        s_tape_retry = false;
+        printf("zx: the game reset the 48K: opening the tape on a 128K\n");
+        std::string path = s_tape_path;
+        gw_load_file(path, "128K");
+        s_tape_retry = false;
+    }
+}
+
 void gw_run_frame(void) {
     autotype_frame();
     CPU::loop();
     s_frame++;
     tape_autoplay_frame();
+    tape_model_frame();
 
     int n = ESPectrum::samplesPerFrame;
     uint32_t cnt = ESPectrum::audbufcntover;
@@ -658,6 +702,9 @@ bool gw_load_file(const std::string &path, const char *tape_model) {
         if (Tape::tape == NULL)
             return false;
         tape_event(false);
+        s_tape_path = path;
+        s_tape_retry = Z80Ops::is48;
+        s_tape_loaded_at = s_frame;
         if (ext == "tzx") {
             if (Z80Ops::is48) FileZ80::loader48(); else FileZ80::loader128();
             Tape::Play();

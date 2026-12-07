@@ -76,7 +76,8 @@ pressed for the next key: choose CAP, then the key.
 ## Options (PAUSE/SET → Options)
 
 - **Model (tapes)**: the Spectrum `.tap` and `.tzx` files are opened on
-  (48K by default). Snapshots choose their own.
+  (48K by default; a game that resets the 48K because it needs a 128K is
+  opened again on a 128K by itself). Snapshots choose their own.
 - **Screen**: *With border* (the whole picture, 1:1) or *Stretched* (the
   256x192 screen without the border, 1.25 times bigger).
 - **D-pad + A**: Kempston, Sinclair (6 7 8 9, fire 0), Cursor (5 6 7 8,
