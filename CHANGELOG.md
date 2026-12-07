@@ -17,6 +17,10 @@ tags match a section heading (CI uses that section as the release notes).
   time, sped up while loading). A `.tap` whose game has a loader of its
   own starts playing when that loader waits for it (ESPectrum leaves that
   to the player's play key).
+- `.tzx` tapes stopped by a "stop the tape" block go on by themselves when
+  a loader waits for the next part; a block with no pause before that stop
+  keeps its last edge (ESPectrum dropped it, and the ROM gave "Tape
+  loading error").
 - Retro-Go save states (ESPectrum's own snapshot format).
 - `.z80` snapshots marked SamRam open as 48K, and TR-DOS disks whose
   catalogue has no disk type open by their size (ESPectrum refuses both).

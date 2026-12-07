@@ -537,7 +537,7 @@ static void trdos_autorun(const std::string &path, bool scl) {
  * loader comes back, the trap stops it at the start of its block and the
  * flash load goes on from there. */
 
-unsigned gw_ear_polls;
+unsigned gw_ear_polls, gw_ear_polls_rom;
 static unsigned s_frame;
 static unsigned s_tape_event = 0x80000000u;   /* frame of the last trap / insert */
 static bool     s_tape_inserted;              /* put in by hand: may start at block 0 */
@@ -567,26 +567,31 @@ static void tape_event(bool inserted) {
 }
 
 static void tape_autoplay_frame(void) {
-    unsigned polls = gw_ear_polls;
-    gw_ear_polls = 0;
+    unsigned polls = gw_ear_polls, polls_rom = gw_ear_polls_rom;
+    gw_ear_polls = gw_ear_polls_rom = 0;
     if (Tape::tapeStatus == TAPE_LOADING) {
         s_poll_frames = 0;
         return;
     }
     s_autoplay = false;
-    if (Tape::tapeFileType != TAPE_FTYPE_TAP || Tape::tape == NULL
-        || s_frame - s_tape_event > EVENT_WINDOW
-        || (Tape::tapeCurBlock == 0 && !s_tape_inserted)) {
-        s_poll_frames = 0;
-        return;
-    }
-    s_poll_frames = polls >= POLLS_PER_FRAME ? s_poll_frames + 1 : 0;
+    bool go;
+    if (Tape::tapeFileType == TAPE_FTYPE_TZX)
+        /* A .tzx stopped by a "stop the tape" block in the middle: the next
+           part plays when a loader, the ROM's or the game's, waits for it. */
+        go = Tape::tape != NULL && Tape::tapeCurBlock > 0 && Tape::tapeCurBlock < Tape::tapeNumBlocks
+             && polls + polls_rom >= POLLS_PER_FRAME;
+    else
+        go = Tape::tapeFileType == TAPE_FTYPE_TAP && Tape::tape != NULL
+             && s_frame - s_tape_event <= EVENT_WINDOW
+             && (Tape::tapeCurBlock != 0 || s_tape_inserted)
+             && polls >= POLLS_PER_FRAME;
+    s_poll_frames = go ? s_poll_frames + 1 : 0;
     if (s_poll_frames >= POLL_FRAMES) {
         s_poll_frames = 0;
         Tape::Play();
         if (Tape::tapeStatus == TAPE_LOADING) {
-            s_autoplay = true;
-            printf("zx: own loader waiting, tape plays from block %d\n", Tape::tapeCurBlock);
+            s_autoplay = Tape::tapeFileType == TAPE_FTYPE_TAP;
+            printf("zx: a loader is waiting, the tape plays from block %d\n", Tape::tapeCurBlock);
         }
     }
 }

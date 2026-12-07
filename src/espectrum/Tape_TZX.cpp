@@ -1000,7 +1000,13 @@ void Tape::TZX_GetBlock() {
 
                 if (tapeBlkPauseLen == 0) {
 
+#ifdef GW_PORT
+                    // Keep the EAR level: a block with no pause ends on an
+                    // edge the loader still has to see (Stop() sets it high).
+                    { uint8_t ear = tapeEarBit; Tape::Stop(); tapeEarBit = ear; }
+#else
                     Tape::Stop();
+#endif
 
                     if (tapeCurBlock < (tapeNumBlocks - 1)) {
                         tapeCurBlock++;
@@ -1187,7 +1193,13 @@ void Tape::TZX_GetBlock() {
 
                 if (Z80Ops::is48) {
 
+#ifdef GW_PORT
+                    // Keep the EAR level: a block with no pause ends on an
+                    // edge the loader still has to see (Stop() sets it high).
+                    { uint8_t ear = tapeEarBit; Tape::Stop(); tapeEarBit = ear; }
+#else
                     Tape::Stop();
+#endif
 
                     if (tapeCurBlock < (tapeNumBlocks - 1)) {
                         tapeCurBlock++;

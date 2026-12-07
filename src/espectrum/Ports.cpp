@@ -220,8 +220,8 @@ IRAM_ATTR uint8_t Ports::input(uint16_t address) {
         }
 
 #ifdef GW_PORT
-        // A loader of its own, in RAM, waiting for a tape nobody pressed play on
-        if (Tape::tapeStatus != TAPE_LOADING && Z80::getRegPC() >= 0x4000) gw_ear_polls++;
+        // A loader (its own in RAM, or the ROM's) waiting for a stopped tape
+        if (Tape::tapeStatus != TAPE_LOADING) { if (Z80::getRegPC() >= 0x4000) gw_ear_polls++; else gw_ear_polls_rom++; }
 #endif
 
         if ( AudioIn::Status == AUDIOIN_PLAY && Tape::tapeFileType == TAPE_FTYPE_EMPTY) {
