@@ -118,7 +118,13 @@ jobs:
           for name in "${names[@]}"; do
             files+=("release/${name}")
           done
-          gh release create "${TAG}" \
-            --title "${TAG}" \
-            --notes-file release/RELEASE_NOTES.md \
-            "${files[@]}"
+          # A release made by hand on GitHub (which creates the tag) keeps its
+          # own text: the files are only attached to it.
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" --clobber "${files[@]}"
+          else
+            gh release create "${TAG}" \
+              --title "${TAG}" \
+              --notes-file release/RELEASE_NOTES.md \
+              "${files[@]}"
+          fi

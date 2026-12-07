@@ -110,10 +110,10 @@ def extract_changelog_section(changelog_path: Path, tag: str) -> str:
             raise SystemExit(f"CHANGELOG section for {tag!r} is empty")
         return body
 
-    raise SystemExit(
-        "no CHANGELOG section for tag "
-        f"{tag!r}; add '## [{tag}] - YYYY-MM-DD' before pushing the tag"
-    )
+    # A release written by hand on GitHub needs no CHANGELOG section: its
+    # notes stay as they are and only the files are attached.
+    sys.stderr.write(f"warning: no CHANGELOG section for {tag!r}\n")
+    return "See CHANGELOG.md and the README."
 
 
 def build_release_notes(
