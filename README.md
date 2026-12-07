@@ -32,9 +32,9 @@ console side (screen, sound, buttons, keyboard, menus and save states).
 
 ## Installing
 
-1. Copy `espectrum.bin` to `/cores/` on the SD card.
-2. Put the Spectrum ROMs in `/bios/zxspectrum/` (below).
-3. Put your games in `/roms/zxspectrum/`.
+1. Unzip the release zip onto the root of the SD card: it puts
+   `espectrum.bin` in `/cores/` and the Spectrum ROMs in `/bios/zxspectrum/`.
+2. Put your games in `/roms/zxspectrum/`.
 
 The launcher shows a new **ZX Spectrum** tab.
 
@@ -51,9 +51,13 @@ The core reads the ROMs from the card, with the names
 | Pentagon 128 | `128p-0.rom` and `128p-1.rom` (or `pentagon.rom`) |
 | TR-DOS (Pentagon) | `trdos.rom` |
 
-Only `48.rom` is needed to start; the others, for the models that use them.
-Amstrad allows the Spectrum ROMs to be distributed for use with emulators
-([permission](http://www.worldofspectrum.org/permits/amstrad-roms.txt)).
+The release zip already has the 48K, 128K and +2A ones: they are Amstrad's,
+who allows them to be distributed for use with emulators
+([permission](http://www.worldofspectrum.org/permits/amstrad-roms.txt), see
+`ROMS-COPYRIGHT.txt`). The Pentagon and TR-DOS ones are not covered by that
+permission and are not included: put them there yourself if you have them.
+Without the Pentagon ones it runs on the 128K ROMs; TR-DOS disks need
+`trdos.rom`.
 
 ## Controls
 

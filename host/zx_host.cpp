@@ -89,6 +89,47 @@ static std::vector<Press> parse_keys(const char *spec) {
 }
 
 static int g_zoom;
+/* The text on the Spectrum's screen (bitmap at 0x4000, ROM font), lines
+ * with at least 3 characters read, joined by '|': for --report. */
+static std::string screen_text(const char *root) {
+    static uint8_t font[96 * 8];
+    static int loaded = -1;
+    if (loaded < 0) {
+        std::string f = std::string(root) + "/bios/zxspectrum/48.rom";
+        FILE *r = fopen(f.c_str(), "rb");
+        loaded = r && fseek(r, 0x3D00, SEEK_SET) == 0 && fread(font, 1, sizeof(font), r) == sizeof(font);
+        if (r) fclose(r);
+    }
+    std::string out;
+    if (!loaded) return out;
+    for (int row = 0; row < 24; row++) {
+        std::string line;
+        int good = 0;
+        for (int col = 0; col < 32; col++) {
+            uint8_t cell[8];
+            for (int y = 0; y < 8; y++) {
+                int py = row * 8 + y;
+                int a = 0x4000 | ((py & 0xC0) << 5) | ((py & 7) << 8) | ((py & 0x38) << 2) | col;
+                cell[y] = MemESP::readbyte(a);
+            }
+            char ch = '?';
+            bool blank = true;
+            for (int y = 0; y < 8; y++) if (cell[y] && cell[y] != 0xff) blank = false;
+            if (blank) ch = ' ';
+            else for (int c = 0; c < 96 && ch == '?'; c++) {
+                bool eq = true, inv = true;
+                for (int y = 0; y < 8; y++) { eq &= cell[y] == font[c * 8 + y]; inv &= cell[y] == (uint8_t)~font[c * 8 + y]; }
+                if (eq || inv) ch = (char)(32 + c);
+            }
+            if (ch != '?' && ch != ' ') good++;
+            line += ch;
+        }
+        while (!line.empty() && line.back() == ' ') line.pop_back();
+        if (good >= 3) { if (!out.empty()) out += '|'; out += line; }
+    }
+    return out;
+}
+
 static void write_ppm(const char *path) {
     static uint8_t pic[GW_ZX_W * GW_ZX_H];
     if (g_zoom) gw_video_present_zoom(pic); else gw_video_present(pic);
@@ -119,6 +160,7 @@ int main(int argc, char **argv) {
     const char *insert_at = NULL;
     int restart_at = -1;
     int autoscroll = 0;             /* answer "scroll?" (Y) when the ROM sits waiting for a key */
+    int no_audio = 0, report = 0, tape_tail = 0;   /* --tape-tail N: stop N frames after the tape */
     int in_rom = 0, scroll_key = 0;            /* frame to open the game again (Restart option) */   /* "frame:file": put that tape in then */              /* extra frames per frame while a tape plays */     /* "frame:file.esp|.sna": save a state there */
     int frames = 500, every = 50;
     for (int i = 1; i < argc; i++) {
@@ -133,6 +175,9 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--insert")) insert_at = argv[++i];
         else if (!strcmp(argv[i], "--zoom")) g_zoom = 1;
         else if (!strcmp(argv[i], "--autoscroll")) autoscroll = 1;
+        else if (!strcmp(argv[i], "--no-audio")) no_audio = 1;
+        else if (!strcmp(argv[i], "--report")) report = 1;
+        else if (!strcmp(argv[i], "--tape-tail")) tape_tail = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--restart")) restart_at = atoi(argv[++i]);
         else game = argv[i];
     }
@@ -152,8 +197,10 @@ int main(int argc, char **argv) {
 
     char path[512];
     snprintf(path, sizeof(path), "%s/audio.wav", out);
-    FILE *wav = fopen(path, "wb");
-    wav_header(wav, 31250, 0);
+    FILE *wav = no_audio ? NULL : fopen(path, "wb");
+    if (wav) wav_header(wav, 31250, 0);
+    uint32_t last_hash = 0;
+    int last_change = 0, ran = 0, tape_stopped_at = -1;
     int audio_bytes = 0;
     int64_t t0 = esp_timer_get_time();
 
@@ -191,7 +238,24 @@ int main(int argc, char **argv) {
             bool ok = FileUtils::getLCaseExt(f) == "sna" ? FileSNA::save(f) : FileESP::save(f);
             fprintf(stderr, "[zx] saved %s: %d\n", f.c_str(), ok);
         }
-        fwrite(ESPectrum::audioBuffer, 1, ESPectrum::samplesPerFrame, wav);
+        if (wav) fwrite(ESPectrum::audioBuffer, 1, ESPectrum::samplesPerFrame, wav);
+        ran = fr + 1;
+        if (report && fr % 10 == 9) {
+            static uint8_t pic[GW_ZX_W * GW_ZX_H];
+            gw_video_present(pic);
+            uint32_t h = 2166136261u;
+            for (int i = 0; i < GW_ZX_W * GW_ZX_H; i++) h = (h ^ pic[i]) * 16777619u;
+            if (h != last_hash) { last_hash = h; last_change = fr + 1; }
+        }
+        if (tape_tail) {
+            if (Tape::tapeStatus == TAPE_LOADING) tape_stopped_at = -1;
+            else if (tape_stopped_at < 0) tape_stopped_at = fr;
+            if (tape_stopped_at >= 0 && fr - tape_stopped_at >= tape_tail && fr >= 2 * tape_tail) {
+                snprintf(path, sizeof(path), "%s/last.ppm", out);
+                write_ppm(path);
+                break;
+            }
+        }
         audio_bytes += ESPectrum::samplesPerFrame;
         if (every && (fr % every == every - 1)) {
             snprintf(path, sizeof(path), "%s/f%05d.ppm", out, fr + 1);
@@ -200,9 +264,21 @@ int main(int argc, char **argv) {
     }
     int64_t t1 = esp_timer_get_time();
     fprintf(stderr, "[zx] while running: %zu allocations, %zu bytes\n", g_news - news0, g_new_bytes - bytes0);
-    fseek(wav, 0, SEEK_SET);
-    wav_header(wav, 31250, audio_bytes);
-    fclose(wav);
+    if (wav) {
+        fseek(wav, 0, SEEK_SET);
+        wav_header(wav, 31250, audio_bytes);
+        fclose(wav);
+    }
+    if (report) {
+        if (!tape_tail || ran == frames) {
+            snprintf(path, sizeof(path), "%s/last.ppm", out);
+            write_ppm(path);
+        }
+        printf("REPORT frames=%d last_change=%d pc=%04X halted=%d iff1=%d tape=%d block=%d/%d model=%s allocs=%zu\n",
+               ran, last_change, Z80::getRegPC(), (int)Z80::isHalted(), (int)Z80::isIFF1(), (int)Tape::tapeStatus,
+               Tape::tapeCurBlock, Tape::tapeNumBlocks, Config::arch.c_str(), g_news - news0);
+        printf("TEXT %s\n", screen_text(root).c_str());
+    }
     fprintf(stderr, "[zx] %d frames in %.2f s (%.0f fps), PC=%04X\n", frames, (t1 - t0) / 1e6,
             frames / ((t1 - t0) / 1e6), Z80::getRegPC());
     return 0;

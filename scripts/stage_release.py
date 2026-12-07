@@ -2,7 +2,9 @@
 """Stage Retro-Go SD release assets for the active project kind.
 
 Reads PROJECT_KIND and PACKED_BIN from the root Makefile, builds:
-  1. SD install zip:   <stem>-<tag>.zip       → cores|homebrews/<packed.bin>
+  1. SD install zip:   <stem>-<tag>.zip       → cores|homebrews/<packed.bin>,
+     plus every file under sd/ at the same path on the card (here: the
+     Amstrad ROMs in bios/zxspectrum/)
   2. Debug symbols zip: <stem>-<tag>-debug.zip → ELF, map, README
 
 Extracts release notes from CHANGELOG.md for the requested tag.
@@ -27,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAKEFILE = ROOT / "Makefile"
 DEFAULT_CHANGELOG = ROOT / "CHANGELOG.md"
 DEBUG_README = ROOT / "scripts" / "DEBUG_README.md"
+SD_EXTRA = ROOT / "sd"
 
 MAKE_VARS = (
     "PROJECT_KIND",
@@ -220,7 +223,11 @@ def stage_release(
 
     archive_name = f"{stem}-{tag_slug}.zip"
     archive_path = out_dir / archive_name
-    write_zip(archive_path, [(sd_bin, f"{sd_dir}/{packed_name}")])
+    members = [(sd_bin, f"{sd_dir}/{packed_name}")]
+    if SD_EXTRA.is_dir():
+        for extra in sorted(p for p in SD_EXTRA.rglob("*") if p.is_file()):
+            members.append((extra, extra.relative_to(SD_EXTRA).as_posix()))
+    write_zip(archive_path, members)
 
     debug_archive_name = f"{stem}-{tag_slug}-debug.zip"
     debug_archive_path = out_dir / debug_archive_name

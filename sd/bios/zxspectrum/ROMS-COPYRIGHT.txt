@@ -1,0 +1,19 @@
+ZX Spectrum ROMs
+================
+
+48.rom                    ZX Spectrum 48K
+128-0.rom, 128-1.rom      ZX Spectrum 128K
+plus3-0.rom ... plus3-3.rom   ZX Spectrum +2A/+3
+
+These ROMs are copyright Amstrad plc. Amstrad has kindly given permission
+for them to be redistributed for use with emulators, provided their
+copyright messages are left unaltered and they are not sold; Amstrad keeps
+the copyright. The ROMs here are the original, unmodified images.
+
+The permission (Cliff Lawson, Amstrad, comp.sys.sinclair, 31 August 1999):
+http://www.worldofspectrum.org/permits/amstrad-roms.txt
+
+Not included, not covered by that permission: the Pentagon 128 ROMs
+(128p-0.rom, 128p-1.rom) and the Beta Disk's TR-DOS ROM (trdos.rom).
+Without them the core runs the Pentagon on the 128K ROMs; TR-DOS disks
+(.trd, .scl) need trdos.rom, which you have to supply yourself.

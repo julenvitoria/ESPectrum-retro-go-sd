@@ -6,17 +6,13 @@ tags match a section heading (CI uses that section as the release notes).
 
 ## [Unreleased]
 
-### Fixed
-
-- `.z80` snapshots of versions 2 and 3 (most of them, and every 128K one)
-  failed with "unknown version": ESPectrum read the header's length with
-  two reads as the arguments of one call, whose order the ESP32's compiler
-  and GCC for ARM do not agree on.
-
 ### Added
 
 - ESPectrum's emulation (EremusOne/ESPectrum `2a2c335`) as a Retro-Go SD
   core: ZX Spectrum 48K, 128K, +2A and Pentagon 128.
+- The release zip carries the 48K, 128K and +2A/+3 ROMs in
+  `bios/zxspectrum/` (Amstrad's permission, `ROMS-COPYRIGHT.txt`); the
+  Pentagon and TR-DOS ROMs are not included.
 - Snapshots `.z80`, `.sna`, `.sp`; tapes `.tap` (instant) and `.tzx` (real
   time, sped up while loading). A `.tap` whose game has a loader of its
   own starts playing when that loader waits for it (ESPectrum leaves that
