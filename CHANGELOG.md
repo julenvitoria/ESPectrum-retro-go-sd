@@ -11,7 +11,9 @@ tags match a section heading (CI uses that section as the release notes).
 - ESPectrum's emulation (EremusOne/ESPectrum `2a2c335`) as a Retro-Go SD
   core: ZX Spectrum 48K, 128K, +2A and Pentagon 128.
 - Snapshots `.z80`, `.sna`, `.sp`; tapes `.tap` (instant) and `.tzx` (real
-  time, sped up while loading).
+  time, sped up while loading). A `.tap` whose game has a loader of its
+  own starts playing when that loader waits for it (ESPectrum leaves that
+  to the player's play key).
 - Retro-Go save states (ESPectrum's own snapshot format).
 - TR-DOS disks `.trd` and `.scl` on the Pentagon: reset into TR-DOS and
   RUN typed by the core; the disk goes back in after a save state.

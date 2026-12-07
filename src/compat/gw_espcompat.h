@@ -47,6 +47,12 @@ static inline void vTaskDelay(uint32_t) {}
 /* Called at the end of every emulated frame (src/gw). */
 void gw_frame_hook(void);
 
+/* .tap files whose game has its own loader (src/gw/gw_esp.cpp): the ULA
+ * port counts EAR reads made from RAM while the tape is stopped, and the
+ * ROM's LOAD trap tells us when the ROM loader takes over again. */
+extern unsigned gw_ear_polls;
+void gw_tape_trap(void);
+
 /* Extra state in the ESP snapshot's reserved header (src/gw/gw_esp.cpp):
  * writes at most 949 bytes at the file position, returns how many. */
 #ifdef __cplusplus

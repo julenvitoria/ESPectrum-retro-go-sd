@@ -219,6 +219,11 @@ IRAM_ATTR uint8_t Ports::input(uint16_t address) {
                 data &= port[row];
         }
 
+#ifdef GW_PORT
+        // A loader of its own, in RAM, waiting for a tape nobody pressed play on
+        if (Tape::tapeStatus != TAPE_LOADING && Z80::getRegPC() >= 0x4000) gw_ear_polls++;
+#endif
+
         if ( AudioIn::Status == AUDIOIN_PLAY && Tape::tapeFileType == TAPE_FTYPE_EMPTY) {
 
             Tape::tapeEarBit = AudioIn::GetLevel();

@@ -19,7 +19,8 @@ console side (screen, sound, buttons, keyboard, menus and save states).
 - **Snapshots** `.z80`, `.sna`, `.sp`: open at once, on the model they were
   made on.
 - **Tapes** `.tap`: loaded instantly (ESPectrum's flash load types
-  `LOAD ""` by itself). `.tzx`: played as a real tape, sped up while it
+  `LOAD ""` by itself); when the game loads the rest with a loader of its
+  own, the tape starts playing by itself. `.tzx`: played as a real tape, sped up while it
   loads (see the options).
 - **TR-DOS disks** `.trd`, `.scl`: opened on a Pentagon with the Beta Disk,
   which starts the disk by itself (TR-DOS, `RUN`). Needs `trdos.rom`.

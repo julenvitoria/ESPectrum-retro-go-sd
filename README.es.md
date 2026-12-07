@@ -19,7 +19,8 @@ la consola (pantalla, sonido, botones, teclado, menús y save states).
 - **Snapshots** `.z80`, `.sna`, `.sp`: se abren al momento, en el modelo con
   el que se hicieron.
 - **Cintas** `.tap`: cargan al instante (la carga rápida de ESPectrum
-  teclea `LOAD ""` sola). `.tzx`: suenan como una cinta de verdad,
+  teclea `LOAD ""` sola); si el juego carga el resto con un cargador
+  propio, la cinta se pone a sonar sola. `.tzx`: suenan como una cinta de verdad,
   aceleradas mientras cargan (ver las opciones).
 - **Discos TR-DOS** `.trd`, `.scl`: se abren en un Pentagon con la Beta
   Disk, que arranca el disco solo (TR-DOS, `RUN`). Hace falta `trdos.rom`.

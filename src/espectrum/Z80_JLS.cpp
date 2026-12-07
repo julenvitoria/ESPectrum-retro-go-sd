@@ -2392,6 +2392,10 @@ void Z80::decodeOpcodebe()
 
     if (REG_PC == 0x56b) { // LOAD trap
 
+#ifdef GW_PORT
+        gw_tape_trap();     // the ROM loader again: stop a tape we started ourselves
+#endif
+
         if ((Tape::tapeFileType == TAPE_FTYPE_TAP) && (Tape::tapeFileName != "none")) {
 
             if (Config::tapFPI) {

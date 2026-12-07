@@ -429,9 +429,76 @@ static void autotype_frame(void) {
     s_auto_left--;
 }
 
+/* ------------------------------------------------------------------ */
+/* .tap files with a loader of their own                               */
+/* ------------------------------------------------------------------ */
+/* A .tap is flash-loaded through the ROM's LOAD trap. A game that loads
+ * the rest with its own loader, from RAM, never reaches the trap, and on
+ * the ESP32 the player presses play. Here: when, shortly after a block
+ * was flash-loaded (or a tape put in), a program in RAM keeps reading the
+ * EAR bit with the tape stopped, the tape starts playing; when the ROM
+ * loader comes back, the trap stops it at the start of its block and the
+ * flash load goes on from there. */
+
+unsigned gw_ear_polls;
+static unsigned s_frame;
+static unsigned s_tape_event = 0x80000000u;   /* frame of the last trap / insert */
+static bool     s_tape_inserted;              /* put in by hand: may start at block 0 */
+static int      s_poll_frames;
+static bool     s_autoplay;
+
+enum { POLLS_PER_FRAME = 400, POLL_FRAMES = 25, EVENT_WINDOW = 250 };
+
+void gw_tape_trap(void) {
+    s_tape_event = s_frame;
+    s_tape_inserted = false;
+    s_poll_frames = 0;
+    if (s_autoplay) {
+        s_autoplay = false;
+        if (Tape::tapeStatus == TAPE_LOADING && Tape::tapeFileType == TAPE_FTYPE_TAP) {
+            Tape::Stop();
+            Tape::CalcTapBlockPos(Tape::tapeCurBlock);
+        }
+    }
+}
+
+static void tape_event(bool inserted) {
+    s_tape_event = s_frame;
+    s_tape_inserted = inserted;
+    s_poll_frames = 0;
+    s_autoplay = false;
+}
+
+static void tape_autoplay_frame(void) {
+    unsigned polls = gw_ear_polls;
+    gw_ear_polls = 0;
+    if (Tape::tapeStatus == TAPE_LOADING) {
+        s_poll_frames = 0;
+        return;
+    }
+    s_autoplay = false;
+    if (Tape::tapeFileType != TAPE_FTYPE_TAP || Tape::tape == NULL
+        || s_frame - s_tape_event > EVENT_WINDOW
+        || (Tape::tapeCurBlock == 0 && !s_tape_inserted)) {
+        s_poll_frames = 0;
+        return;
+    }
+    s_poll_frames = polls >= POLLS_PER_FRAME ? s_poll_frames + 1 : 0;
+    if (s_poll_frames >= POLL_FRAMES) {
+        s_poll_frames = 0;
+        Tape::Play();
+        if (Tape::tapeStatus == TAPE_LOADING) {
+            s_autoplay = true;
+            printf("zx: own loader waiting, tape plays from block %d\n", Tape::tapeCurBlock);
+        }
+    }
+}
+
 void gw_run_frame(void) {
     autotype_frame();
     CPU::loop();
+    s_frame++;
+    tape_autoplay_frame();
 
     int n = ESPectrum::samplesPerFrame;
     uint32_t cnt = ESPectrum::audbufcntover;
@@ -488,6 +555,7 @@ bool gw_load_file(const std::string &path, const char *tape_model) {
         Tape::LoadTape("R" + name);
         if (Tape::tape == NULL)
             return false;
+        tape_event(false);
         if (ext == "tzx") {
             if (Z80Ops::is48) FileZ80::loader48(); else FileZ80::loader128();
             Tape::Play();
@@ -530,6 +598,7 @@ bool gw_insert_tape(const std::string &path) {
     Tape::LoadTape("I" + name);     /* "I": insert only, no flash-load reset */
     if (Tape::tape == NULL)
         return false;
+    tape_event(true);
     if (ext == "tzx")
         Tape::Play();
     return true;
