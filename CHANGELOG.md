@@ -6,6 +6,13 @@ tags match a section heading (CI uses that section as the release notes).
 
 ## [Unreleased]
 
+### Fixed
+
+- `.z80` snapshots of versions 2 and 3 (most of them, and every 128K one)
+  failed with "unknown version": ESPectrum read the header's length with
+  two reads as the arguments of one call, whose order the ESP32's compiler
+  and GCC for ARM do not agree on.
+
 ### Added
 
 - ESPectrum's emulation (EremusOne/ESPectrum `2a2c335`) as a Retro-Go SD

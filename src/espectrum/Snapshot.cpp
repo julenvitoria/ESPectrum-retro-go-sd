@@ -1119,7 +1119,13 @@ bool FileZ80::load(string z80_fn) {
     } else { // Version 2 o 3
 
         fseek(file,30,SEEK_SET);
+#ifdef GW_PORT
+        // The order the two arguments are evaluated in is unspecified: the
+        // ESP32's compiler goes left to right, GCC for ARM (and x86) does not.
+        { uint8_t lo = readByteFile(file); ahb_len = mkword(lo, readByteFile(file)); }
+#else
         ahb_len = mkword(readByteFile(file),readByteFile(file));
+#endif
 
         // additional header block length
         if (ahb_len == 23)
