@@ -43,6 +43,9 @@ specific to this port.
   `-fsanitize=address,undefined` (AySound's noise seed overflow is known
   and harmless).
 - Commits are authored by julenvitoria, without co-author lines.
+- Branches: `main` is the default branch and holds only what was tested on
+  the console; releases are made from `main` (tags `v*`, CI attaches the
+  zips). New work goes to `primera-version` first.
 
 ---
 
