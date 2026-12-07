@@ -19,6 +19,7 @@ tags match a section heading (CI uses that section as the release notes).
   QAOP + Space; B = ENTER, TIME = SPACE.
 - Options: model for tapes, joystick type, the keys of B and TIME (per
   game), fast tape loading.
+- Restart option (opens the game again).
 - Screen option: with the border, or stretched without it (x1.25).
 - Option to put another tape in (side B, next part), from the game's folder.
 - Save states keep the tape (name, position, player state), in the ESP

@@ -361,6 +361,18 @@ static bool tape_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_
     return false;
 }
 
+static const gw_i18n_entry_t i18n_restart[] = {
+    { "en", "Restart the game" }, { "es", "Reiniciar el juego" }, GW_I18N_END };
+static bool s_restart;
+
+static bool restart_cb(odroid_dialog_choice_t *, odroid_dialog_event_t ev, uint32_t) {
+    if (ev == ODROID_DIALOG_ENTER) {
+        s_restart = true;
+        return true;                       /* back to the game, which restarts */
+    }
+    return false;
+}
+
 static const gw_i18n_entry_t i18n_screen[] = {
     { "en", "Screen" }, { "es", "Pantalla" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_border[] = {
@@ -641,6 +653,7 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
         { 103, gw_i18n(i18n_key_b), s_key_b_value, 1, &key_b_cb },
         { 104, gw_i18n(i18n_key_time), s_key_time_value, 1, &key_time_cb },
         { 102, gw_i18n(i18n_fast), s_fast_value, 1, &fast_cb },
+        { 107, gw_i18n(i18n_restart), (char *)"", 1, &restart_cb },
         ODROID_DIALOG_CHOICE_LAST,
     };
 
@@ -686,6 +699,12 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
         odroid_input_read_gamepad(&joystick);
         common_emu_input_loop(&joystick, options, &repaint);
         common_emu_input_loop_handle_turbo(&joystick);
+        if (s_restart) {
+            s_restart = false;
+            Tape::Stop();
+            load_game();
+            audio_restart();
+        }
         if (s_model_changed) {
             s_model_changed = false;
             std::string e = FileUtils::getLCaseExt(s_path);

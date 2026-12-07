@@ -80,6 +80,7 @@ pressed for the next key: choose CAP, then the key.
   (a `.tap` is read when the game asks for it, a `.tzx` starts playing).
 - **B button**, **TIME button**: the Spectrum key each one presses
   (← → go through the 40 keys).
+- **Restart the game**: opens the game again from the start.
 - **Fast tape loading**: a `.tzx` runs as fast as the console can while the
   tape plays (Yes by default).
 

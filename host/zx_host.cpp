@@ -116,7 +116,8 @@ int main(int argc, char **argv) {
     const char *root = ".", *out = "zx_out", *keys = "", *model = "48K", *game = NULL;
     const char *save_at = NULL;
     int fast_tape = 0;
-    const char *insert_at = NULL;   /* "frame:file": put that tape in then */              /* extra frames per frame while a tape plays */     /* "frame:file.esp|.sna": save a state there */
+    const char *insert_at = NULL;
+    int restart_at = -1;            /* frame to open the game again (Restart option) */   /* "frame:file": put that tape in then */              /* extra frames per frame while a tape plays */     /* "frame:file.esp|.sna": save a state there */
     int frames = 500, every = 50;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--root")) root = argv[++i];
@@ -129,6 +130,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--fast-tape")) fast_tape = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--insert")) insert_at = argv[++i];
         else if (!strcmp(argv[i], "--zoom")) g_zoom = 1;
+        else if (!strcmp(argv[i], "--restart")) restart_at = atoi(argv[++i]);
         else game = argv[i];
     }
     gw_sd_root = root;
@@ -162,6 +164,10 @@ int main(int argc, char **argv) {
                 for (int k : p.keys) Ports::port[zx_keys[k].row] &= ~(1 << zx_keys[k].bit);
                 for (int j : p.joy) Ports::port[0x1f] |= 1 << j;
             }
+        }
+        if (fr == restart_at && game) {
+            Tape::Stop();
+            fprintf(stderr, "[zx] restart: %d\n", gw_load_file(game, model));
         }
         if (insert_at && fr == atoi(insert_at))
             fprintf(stderr, "[zx] insert %s: %d\n", strchr(insert_at, ':') + 1, gw_insert_tape(strchr(insert_at, ':') + 1));

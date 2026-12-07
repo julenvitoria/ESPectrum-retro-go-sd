@@ -81,6 +81,7 @@ pulsadas para la siguiente tecla: eliges CAP y luego la tecla.
   sonar).
 - **Botón B**, **Botón TIME**: la tecla del Spectrum que pulsa cada uno
   (← → recorren las 40 teclas).
+- **Reiniciar el juego**: vuelve a abrir el juego desde el principio.
 - **Carga rápida de cintas**: un `.tzx` va todo lo rápido que puede la
   consola mientras suena la cinta (Sí por defecto).
 
