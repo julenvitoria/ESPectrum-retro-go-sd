@@ -9,6 +9,9 @@
  * --root: folder that stands for the SD card (ROMs in DIR/bios/zxspectrum/).
  * --keys: "frame:KEY[+KEY]:frames,..." e.g. "100:ENT:3,200:J+SYM:3"; KEY is a
  *         label of gw_keys.h, or UP/DOWN/LEFT/RIGHT/FIRE for the Kempston.
+ * --osd:  "frame:KEY,..." keys for the core's menu (gw_osd.cpp): MENU, UP,
+ *         DOWN, LEFT, RIGHT, A, B. The machine waits while the menu is open,
+ *         as on the console, and the pictures show the menu.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,6 +31,8 @@
 #include "FileUtils.h"
 #include "gw_port.h"
 #include "gw_keys.h"
+#include "gw_osd.h"
+#include <dirent.h>
 #include "Z80_JLS/z80.h"
 
 const char *gw_sd_root = "";
@@ -130,9 +135,28 @@ static std::string screen_text(const char *root) {
     return out;
 }
 
+/* The core's menu on the PC: the settings live here. */
+static int h_joy, h_key_b = ZX_KEY_ENTER, h_key_time = ZX_KEY_SPACE;
+static std::string h_game, h_model = "48K";
+static void h_scan(const char *dir, void (*cb)(const char *, void *), void *ctx) {
+    DIR *d = opendir(dir);
+    if (!d) return;
+    while (struct dirent *e = readdir(d))
+        if (e->d_name[0] != '.') cb(e->d_name, ctx);
+    closedir(d);
+}
+static void h_restart(const char *model) {
+    Tape::Stop();
+    fprintf(stderr, "[zx] menu: open again on %s: %d\n", model, gw_load_file(h_game, model));
+}
+static void h_keyboard(void) { fprintf(stderr, "[zx] menu: keyboard\n"); }
+static void h_changed(void) { fprintf(stderr, "[zx] menu: joy %d b %d time %d\n", h_joy, h_key_b, h_key_time); }
+static GwOsdHost h_osd;
+
 static void write_ppm(const char *path) {
     static uint8_t pic[GW_ZX_W * GW_ZX_H];
     if (g_zoom) gw_video_present_zoom(pic); else gw_video_present(pic);
+    gw_osd_draw(pic);
     FILE *f = fopen(path, "wb");
     fprintf(f, "P6\n%d %d\n255\n", GW_ZX_W, GW_ZX_H);
     for (int i = 0; i < GW_ZX_W * GW_ZX_H; i++) {
@@ -163,6 +187,7 @@ int main(int argc, char **argv) {
     int no_audio = 0, report = 0, tape_tail = 0;   /* --tape-tail N: stop N frames after the tape */
     int in_rom = 0, scroll_key = 0;            /* frame to open the game again (Restart option) */   /* "frame:file": put that tape in then */              /* extra frames per frame while a tape plays */     /* "frame:file.esp|.sna": save a state there */
     int frames = 500, every = 50;
+    const char *osd_spec = "";
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--root")) root = argv[++i];
         else if (!strcmp(argv[i], "--out")) out = argv[++i];
@@ -179,9 +204,30 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--report")) report = 1;
         else if (!strcmp(argv[i], "--tape-tail")) tape_tail = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--restart")) restart_at = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--osd")) osd_spec = argv[++i];
+        else if (!strcmp(argv[i], "--es")) h_osd.spanish = true;
         else game = argv[i];
     }
     gw_sd_root = root;
+    if (game) h_game = game;
+    h_osd.game_path = h_game.c_str();
+    h_osd.joy = &h_joy; h_osd.key_b = &h_key_b; h_osd.key_time = &h_key_time;
+    h_osd.settings_changed = &h_changed; h_osd.open_keyboard = &h_keyboard;
+    h_osd.restart = &h_restart; h_osd.scan_dir = &h_scan;
+    struct OsdKey { int frame, key; };
+    std::vector<OsdKey> osd_keys;
+    for (const char *p = osd_spec; *p; ) {
+        int f = atoi(p);
+        const char *c = strchr(p, ':');
+        if (!c) break;
+        static const char *names[] = { "UP", "DOWN", "LEFT", "RIGHT", "A", "B", "MENU" };
+        for (int k = 0; k < 7; k++)
+            if (!strncmp(c + 1, names[k], strlen(names[k])) &&
+                (c[1 + strlen(names[k])] == ',' || !c[1 + strlen(names[k])])) osd_keys.push_back({ f, k });
+        p = strchr(c, ',');
+        if (!p) break;
+        p++;
+    }
     mkdir(out, 0755);
     std::vector<Press> presses = parse_keys(keys);
 
@@ -224,6 +270,19 @@ int main(int argc, char **argv) {
         if (autoscroll && scroll_key > 0) {
             Ports::port[zx_keys[zx_key_find("Y")].row] &= ~(1 << zx_keys[zx_key_find("Y")].bit);
             scroll_key--;
+        }
+        for (auto &k : osd_keys)
+            if (k.frame == fr) {
+                if (k.key == OSD_MENU && !gw_osd_is_open()) gw_osd_open(&h_osd);
+                else gw_osd_key(k.key);
+            }
+        if (gw_osd_is_open()) {         /* the machine waits under the menu */
+            ran = fr + 1;
+            if (every && (fr % every == every - 1)) {
+                snprintf(path, sizeof(path), "%s/f%05d.ppm", out, fr + 1);
+                write_ppm(path);
+            }
+            continue;
         }
         gw_run_frame();
         if (autoscroll) {

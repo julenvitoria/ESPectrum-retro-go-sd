@@ -27,6 +27,8 @@ console side (screen, sound, buttons, keyboard, menus and save states).
   first BASIC program when the disk has no `boot`).
 - **Retro-Go save states**, with previews. They keep the tape's position
   and the disk in the drive.
+- A **menu like ESPectrum's** (GAME): tape player with its blocks, tapes
+  and disks of the folder, model and reset, joystick and buttons, POKEs.
 - An **on-screen keyboard** with the Spectrum's 40 keys.
 - Joystick: **Kempston**, **Sinclair**, **Cursor** or **QAOP + Space**.
 
@@ -73,15 +75,39 @@ TR-DOS's is Technology Research's, included as ESPectrum includes it. See
 
 | Button | In the game | With the keyboard open |
 | ------ | ----------- | ---------------------- |
-| D-pad | Joystick (type in the options) | Move over the keys |
+| D-pad | Joystick (type in the menu) | Move over the keys |
 | A | Fire | Press the key (held while A is held) |
-| B | ENTER (any key: see the options) | Close the keyboard |
-| TIME | SPACE (any key: see the options) | — |
-| GAME | Open the keyboard | Close the keyboard |
+| B | ENTER (any key: see the menu) | Close the keyboard |
+| TIME | SPACE (any key: see the menu) | — |
+| GAME | Open the core's menu (below) | Close the keyboard |
 | PAUSE/SET | Retro-Go menu | Retro-Go menu |
+
+On a Zelda unit, **SELECT** also opens the menu and **START** opens the
+keyboard at once.
 
 On the keyboard, **CAP** (Caps Shift) and **SYM** (Symbol Shift) stay
 pressed for the next key: choose CAP, then the key.
+
+## The core's menu (GAME)
+
+A menu in the style of ESPectrum's; the game waits while it is open. Up and
+down choose, A goes in or does it, B goes back (or closes it at the top),
+← → change a value or turn a page of a list, GAME closes it.
+
+- **Keyboard**: the on-screen keyboard.
+- **Tape**: *Play / Stop* (and the block it is at), *Rewind*, *Go to a
+  block* (the tape's blocks: programs, data, pauses…), *Put in another
+  tape* (the `.tap`/`.tzx` files of the game's folder, the ones whose name
+  is most like the game's first: side B, the next part).
+- **Disk (TR-DOS)**: puts another `.trd`/`.scl` of the folder in drive A,
+  for games on several disks.
+- **Machine**: the *Model*, *Open the game again* (tapes on that model)
+  and *Reset to BASIC* on that model.
+- **Joystick and buttons**: Kempston, Sinclair (6 7 8 9, fire 0), Cursor
+  (5 6 7 8, fire 0) or QAOP with Space to fire; the keys B and TIME press
+  (← → go through the 40 keys).
+- **POKE**: an address and a value (A on one of them: ← → choose a digit,
+  ↑ ↓ change it), then *Do the POKE*: infinite lives and the like.
 
 ## Options (PAUSE/SET → Options)
 
@@ -90,14 +116,6 @@ pressed for the next key: choose CAP, then the key.
   opened again on a 128K by itself). Snapshots choose their own.
 - **Screen**: *With border* (the whole picture, 1:1) or *Stretched* (the
   256x192 screen without the border, 1.25 times bigger).
-- **D-pad + A**: Kempston, Sinclair (6 7 8 9, fire 0), Cursor (5 6 7 8,
-  fire 0) or QAOP with Space to fire.
-- **Tape (A: insert)**: the `.tap`/`.tzx` files in the game's folder. ← →
-  choose one, A puts it in the deck: side B, or the next part of a game
-  (a `.tap` is read when the game asks for it, a `.tzx` starts playing).
-- **B button**, **TIME button**: the Spectrum key each one presses
-  (← → go through the 40 keys).
-- **Restart the game**: opens the game again from the start.
 - **Fast tape loading**: a `.tzx` runs as fast as the console can while the
   tape plays (Yes by default).
 

@@ -35,6 +35,7 @@ extern "C" {
 #include "Z80_JLS/z80.h"
 #include "gw_port.h"
 #include "gw_keys.h"
+#include "gw_osd.h"
 
 #define SAMPLE_RATE 31200   /* ESPectrum makes 31,250 Hz; the SAI's nearest */
 
@@ -119,40 +120,6 @@ void gw_message(const char *msg, int level) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Text with the Spectrum's own font (the ROM's character set)         */
-/* ------------------------------------------------------------------ */
-
-static const uint8_t *font(void) {
-    int page = 0;
-    if (Config::arch == "128K" || Config::arch == "Pentagon") page = 1;
-    else if (Config::arch == "+2A") page = 3;
-    return MemESP::rom[page] + 0x3D00;   /* characters 32..127, 8 bytes each */
-}
-
-static void draw_text(uint8_t *fb, int x, int y, const char *s, uint8_t ink, int paper) {
-    const uint8_t *f = font();
-    for (; *s; s++, x += 8) {
-        unsigned char c = (unsigned char)*s;
-        if (c < 32 || c > 127) c = '?';
-        const uint8_t *g = f + (c - 32) * 8;
-        for (int r = 0; r < 8; r++) {
-            if (y + r < 0 || y + r >= GW_ZX_H) continue;
-            uint8_t *d = fb + (y + r) * GW_ZX_W + x;
-            for (int b = 0; b < 8; b++) {
-                if (x + b < 0 || x + b >= GW_ZX_W) continue;
-                if (g[r] & (0x80 >> b)) d[b] = ink;
-                else if (paper >= 0) d[b] = (uint8_t)paper;
-            }
-        }
-    }
-}
-
-static void fill(uint8_t *fb, int x, int y, int w, int h, uint8_t c) {
-    for (int j = y; j < y + h; j++)
-        memset(fb + j * GW_ZX_W + x, c, w);
-}
-
-/* ------------------------------------------------------------------ */
 /* On-screen keyboard                                                  */
 /* ------------------------------------------------------------------ */
 
@@ -168,17 +135,17 @@ static int s_kbd_key = -1;            /* key held through A */
 #define KEY_H 15
 
 static void kbd_draw(uint8_t *fb) {
-    fill(fb, 0, KBD_Y - 1, GW_ZX_W, 4 * KEY_H + 1, ZXC_BLACK);
+    gw_fill(fb, 0, KBD_Y - 1, GW_ZX_W, 4 * KEY_H + 1, ZXC_BLACK);
     for (int i = 0; i < 40; i++) {
         int x = (i % 10) * KEY_W, y = KBD_Y + (i / 10) * KEY_H;
         uint8_t bg = ZXC_WHITE;
         if ((i == ZX_KEY_CAPS && s_caps_latched) || (i == ZX_KEY_SYM && s_sym_latched)) bg = ZXC_BGREEN;
         if (i == s_kbd_key) bg = ZXC_BYELLOW;
         if (i == s_kbd_sel) bg = s_kbd_key == i ? ZXC_BYELLOW : ZXC_BCYAN;
-        fill(fb, x + 1, y + 1, KEY_W - 2, KEY_H - 2, bg);
+        gw_fill(fb, x + 1, y + 1, KEY_W - 2, KEY_H - 2, bg);
         const char *l = zx_keys[i].label;
         int len = (int)strlen(l);
-        draw_text(fb, x + (KEY_W - len * 8) / 2, y + 4, l, ZXC_BLACK, -1);
+        gw_draw_text(fb, x + (KEY_W - len * 8) / 2, y + 4, l, ZXC_BLACK, -1);
     }
 }
 
@@ -188,7 +155,6 @@ static void kbd_draw(uint8_t *fb) {
 
 static const char *k_models[] = { "48K", "128K", "+2A", "Pentagon" };
 #define N_MODELS 4
-enum { JOY_OPT_KEMPSTON, JOY_OPT_SINCLAIR, JOY_OPT_CURSOR, JOY_OPT_QAOP, N_JOY_OPT };
 
 static void game_cfg_save(void);
 
@@ -196,50 +162,28 @@ static int s_model;          /* for tapes; snapshots say their own */
 static int s_joy;
 static int s_key_b = ZX_KEY_ENTER;      /* B, per game */
 static int s_key_time = ZX_KEY_SPACE;   /* TIME, per game */
-static char s_key_b_value[8], s_key_time_value[8];
 static int s_zoom;           /* 0: with the border, 1: picture stretched */
 static char s_zoom_value[16];
 static int s_fast_tape = 1;  /* .tzx: run the tape at top speed */
 static char s_fast_value[8];
 static char s_model_value[12];
-static char s_joy_value[24];
 static bool s_model_changed;
 
 static const gw_i18n_entry_t i18n_model[] = {
     { "en", "Model (tapes)" }, { "es", "Modelo (cintas)" }, GW_I18N_END };
-static const gw_i18n_entry_t i18n_joy[] = {
-    { "en", "D-pad + A" }, { "es", "Cruceta + A" }, GW_I18N_END };
-static const gw_i18n_entry_t i18n_kempston[] = {
-    { "en", "Kempston" }, { "es", "Kempston" }, GW_I18N_END };
-static const gw_i18n_entry_t i18n_sinclair[] = {
-    { "en", "Sinclair 6789 0" }, { "es", "Sinclair 6789 0" }, GW_I18N_END };
-static const gw_i18n_entry_t i18n_cursor[] = {
-    { "en", "Cursor 5678 0" }, { "es", "Cursor 5678 0" }, GW_I18N_END };
-static const gw_i18n_entry_t i18n_qaop[] = {
-    { "en", "QAOP Space" }, { "es", "QAOP Espacio" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_no_rom[] = {
     { "en", "Spectrum ROM not found in /bios/zxspectrum/ (see README)" },
     { "es", "Falta la ROM del Spectrum en /bios/zxspectrum/ (ver README)" }, GW_I18N_END };
-static const gw_i18n_entry_t i18n_key_b[] = {
-    { "en", "B button" }, { "es", "Boton B" }, GW_I18N_END };
-static const gw_i18n_entry_t i18n_key_time[] = {
-    { "en", "TIME button" }, { "es", "Boton TIME" }, GW_I18N_END };
-static const gw_i18n_entry_t i18n_tape[] = {
-    { "en", "Tape (A: insert)" }, { "es", "Cinta (A: meter)" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_fast[] = {
     { "en", "Fast tape loading" }, { "es", "Carga rapida de cintas" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_yes[] = { { "en", "Yes" }, { "es", "Si" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_no[] = { { "en", "No" }, { "es", "No" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_hint[] = {
-    { "en", "GAME: keyboard" }, { "es", "GAME: teclado" }, GW_I18N_END };
+    { "en", "GAME: menu" }, { "es", "GAME: menu" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_no_game[] = {
     { "en", "Could not load the game" }, { "es", "No se pudo cargar el juego" }, GW_I18N_END };
 
 static void model_value(void) { snprintf(s_model_value, sizeof(s_model_value), "%s", k_models[s_model]); }
-static void joy_value(void) {
-    const gw_i18n_entry_t *t[] = { i18n_kempston, i18n_sinclair, i18n_cursor, i18n_qaop };
-    snprintf(s_joy_value, sizeof(s_joy_value), "%s", gw_i18n(t[s_joy]));
-}
 
 static bool model_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
     if (ev == ODROID_DIALOG_PREV || ev == ODROID_DIALOG_NEXT) {
@@ -249,17 +193,6 @@ static bool model_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32
     }
     model_value();
     strcpy(o->value, s_model_value);
-    return ev == ODROID_DIALOG_ENTER;
-}
-
-static bool joy_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
-    if (ev == ODROID_DIALOG_PREV || ev == ODROID_DIALOG_NEXT) {
-        s_joy = (s_joy + (ev == ODROID_DIALOG_NEXT ? 1 : N_JOY_OPT - 1)) % N_JOY_OPT;
-        odroid_settings_app_int32_set("zx_joy", s_joy);
-        game_cfg_save();
-    }
-    joy_value();
-    strcpy(o->value, s_joy_value);
     return ev == ODROID_DIALOG_ENTER;
 }
 
@@ -304,88 +237,6 @@ static void game_cfg_save(void) {
         return;
     fprintf(f, "joy %d\nb %d\ntime %d\n", s_joy, s_key_b, s_key_time);
     fclose(f);
-}
-
-static bool key_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, int *key, char *value) {
-    if (ev == ODROID_DIALOG_PREV || ev == ODROID_DIALOG_NEXT) {
-        *key = (*key + (ev == ODROID_DIALOG_NEXT ? 1 : 39)) % 40;
-        game_cfg_save();
-    }
-    snprintf(value, 8, "%s", zx_keys[*key].label);
-    strcpy(o->value, value);
-    return false;
-}
-static bool key_b_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
-    return key_cb(o, ev, &s_key_b, s_key_b_value);
-}
-static bool key_time_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
-    return key_cb(o, ev, &s_key_time, s_key_time_value);
-}
-
-/* Tape: the .tap/.tzx files next to the game, to put side B or the next
- * part in. ← → choose, A puts it in. */
-#define MAX_TAPES 48
-static char s_tapes[MAX_TAPES][64];
-static int s_ntapes, s_tape_sel = -1;
-static char s_tape_value[20];
-
-static int tape_scan_cb(const rg_scandir_t *f, void *) {
-    std::string e = FileUtils::getLCaseExt(f->basename);
-    if (s_ntapes < MAX_TAPES && (e == "tap" || e == "tzx") && strlen(f->basename) < 64)
-        strcpy(s_tapes[s_ntapes++], f->basename);
-    return RG_SCANDIR_CONTINUE;
-}
-
-static void tape_value(void) {
-    const char *n = s_tape_sel >= 0 ? s_tapes[s_tape_sel] : "-";
-    size_t len = strlen(n);
-    if (len > 16) snprintf(s_tape_value, sizeof(s_tape_value), "%.7s..%s", n, n + len - 7);
-    else snprintf(s_tape_value, sizeof(s_tape_value), "%s", n);
-}
-
-static bool tape_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
-    std::string e = FileUtils::getLCaseExt(s_path);
-    if (e != "tap" && e != "tzx") {
-        strcpy(o->value, "-");
-        return false;
-    }
-    size_t sl = s_path.find_last_of('/');
-    std::string dir = s_path.substr(0, sl);
-    if (s_tape_sel < 0) {                     /* first time: list the folder */
-        s_ntapes = 0;
-        rg_storage_scandir(dir.c_str(), &tape_scan_cb, NULL, RG_SCANDIR_FILES | RG_SCANDIR_SORT);
-        std::string cur = Tape::tapeFileName;
-        s_tape_sel = 0;
-        for (int i = 0; i < s_ntapes; i++)
-            if (cur == s_tapes[i]) s_tape_sel = i;
-        if (!s_ntapes) s_tape_sel = -1;
-    }
-    if (s_ntapes) {
-        if (ev == ODROID_DIALOG_PREV) s_tape_sel = (s_tape_sel + s_ntapes - 1) % s_ntapes;
-        if (ev == ODROID_DIALOG_NEXT) s_tape_sel = (s_tape_sel + 1) % s_ntapes;
-        if (ev == ODROID_DIALOG_ENTER) {
-            bool ok = gw_insert_tape(dir + "/" + s_tapes[s_tape_sel]);
-            gw_message(ok ? s_tapes[s_tape_sel] : "?", 0);
-            tape_value();
-            strcpy(o->value, s_tape_value);
-            return ok;                        /* back to the game */
-        }
-    }
-    tape_value();
-    strcpy(o->value, s_tape_value);
-    return false;
-}
-
-static const gw_i18n_entry_t i18n_restart[] = {
-    { "en", "Restart the game" }, { "es", "Reiniciar el juego" }, GW_I18N_END };
-static bool s_restart;
-
-static bool restart_cb(odroid_dialog_choice_t *, odroid_dialog_event_t ev, uint32_t) {
-    if (ev == ODROID_DIALOG_ENTER) {
-        s_restart = true;
-        return true;                       /* back to the game, which restarts */
-    }
-    return false;
 }
 
 static const gw_i18n_entry_t i18n_screen[] = {
@@ -435,11 +286,12 @@ static void draw(uint8_t *fb) {
     present(fb);
     if (s_kbd_open)
         kbd_draw(fb);
+    gw_osd_draw(fb);
     if (s_msg[0] && (int32_t)(s_msg_until - HAL_GetTick()) > 0) {
         int len = (int)strlen(s_msg);
         int x = (GW_ZX_W - len * 8) / 2;
-        fill(fb, x - 2, 2, len * 8 + 4, 12, ZXC_BLUE);
-        draw_text(fb, x, 4, s_msg, ZXC_BWHITE, -1);
+        gw_fill(fb, x - 2, 2, len * 8 + 4, 12, ZXC_BLUE);
+        gw_draw_text(fb, x, 4, s_msg, ZXC_BWHITE, -1);
     } else {
         s_msg[0] = 0;
     }
@@ -468,7 +320,7 @@ void gw_machine_changed(void) {
         audio_restart();
 }
 
-static void submit_audio(void) {
+static void submit_audio(bool silent) {
     if (common_emu_sound_loop_is_muted())
         return;
     int16_t *buf = (int16_t *)audio_get_active_buffer();
@@ -478,7 +330,7 @@ static void submit_audio(void) {
     int n = ESPectrum::samplesPerFrame;
     int vol = common_emu_sound_get_volume();
     for (int i = 0; i < len; i++) {
-        int32_t x = (int32_t)ESPectrum::audioBuffer[i < n ? i : n - 1] << 8;   /* 0..65280 */
+        int32_t x = silent ? s_dc : (int32_t)ESPectrum::audioBuffer[i < n ? i : n - 1] << 8;   /* 0..65280 */
         s_dc += (x - s_dc) >> 9;                                                 /* slow average */
         int32_t y = ((x - s_dc) * 3 / 2 * vol) >> 8;   /* x1.5: the beeper alone is 97/255 */
         if (y > 32767) y = 32767;
@@ -533,18 +385,91 @@ static void joystick_keys(bool up, bool down, bool left, bool right, bool fire) 
 
 #define PRESSED(js, b) ((js).values[b] && !s_prev.values[b])
 
+/* ------------------------------------------------------------------ */
+/* The core's menu (gw_osd.cpp)                                        */
+/* ------------------------------------------------------------------ */
+
+static void osd_settings_changed(void) {
+    odroid_settings_app_int32_set("zx_joy", s_joy);   /* also the default for new games */
+    game_cfg_save();
+}
+static void osd_open_keyboard(void) { s_kbd_open = true; s_kbd_key = -1; }
+static void osd_restart(const char *model) {
+    Tape::Stop();
+    gw_load_file(s_path, model);
+    audio_restart();
+}
+struct ScanCtx { void (*cb)(const char *, void *); void *ctx; };
+static int osd_scan_cb(const rg_scandir_t *f, void *arg) {
+    ScanCtx *c = (ScanCtx *)arg;
+    c->cb(f->basename, c->ctx);
+    wdog_refresh();
+    return RG_SCANDIR_CONTINUE;
+}
+static void osd_scan_dir(const char *dir, void (*cb)(const char *, void *), void *ctx) {
+    ScanCtx c = { cb, ctx };
+    rg_storage_scandir(dir, &osd_scan_cb, &c, RG_SCANDIR_FILES);
+}
+static GwOsdHost s_osd_host;
+
+static void osd_open(void) {
+    s_osd_host.spanish = !strcmp(gw_i18n(i18n_yes), "Si");
+    s_osd_host.game_path = s_path.c_str();
+    s_osd_host.joy = &s_joy;
+    s_osd_host.key_b = &s_key_b;
+    s_osd_host.key_time = &s_key_time;
+    s_osd_host.settings_changed = &osd_settings_changed;
+    s_osd_host.open_keyboard = &osd_open_keyboard;
+    s_osd_host.restart = &osd_restart;
+    s_osd_host.scan_dir = &osd_scan_dir;
+    s_kbd_open = false;
+    gw_osd_open(&s_osd_host);
+}
+
+/* Menu keys with repeat: the first at once, then after 400 ms every 90 ms. */
+static uint32_t s_rep_at;
+static void osd_input(const odroid_gamepad_state_t &js) {
+    static const int map[][2] = {
+        { ODROID_INPUT_UP, OSD_UP }, { ODROID_INPUT_DOWN, OSD_DOWN },
+        { ODROID_INPUT_LEFT, OSD_LEFT }, { ODROID_INPUT_RIGHT, OSD_RIGHT },
+        { ODROID_INPUT_A, OSD_A }, { ODROID_INPUT_B, OSD_B },
+    };
+    uint32_t now = HAL_GetTick();
+    for (auto &m : map) {
+        if (PRESSED(js, m[0])) {
+            gw_osd_key(m[1]);
+            s_rep_at = now + 400;
+        } else if (js.values[m[0]] && m[0] <= ODROID_INPUT_RIGHT && (int32_t)(now - s_rep_at) >= 0) {
+            gw_osd_key(m[1]);
+            s_rep_at = now + 90;
+        }
+        if (!gw_osd_is_open()) break;
+    }
+}
+
 static void input(const odroid_gamepad_state_t &js) {
     for (int i = 0; i < 8; i++)
         Ports::port[i] = 0xff;
     Ports::port[0x1f] = 0;
 
-    /* GAME opens and closes the keyboard (a Zelda unit's START too) */
-    if (PRESSED(js, ODROID_INPUT_START) || PRESSED(js, ODROID_INPUT_X)) {
+    /* GAME (and a Zelda unit's SELECT) opens and closes the menu, or closes
+       the keyboard; a Zelda unit's START opens the keyboard at once. */
+    if (PRESSED(js, ODROID_INPUT_START) || PRESSED(js, ODROID_INPUT_Y)) {
+        if (gw_osd_is_open()) gw_osd_key(OSD_MENU);
+        else if (s_kbd_open) s_kbd_open = false;
+        else osd_open();
+        s_prev = js;
+        return;
+    }
+    if (PRESSED(js, ODROID_INPUT_X)) {
+        if (gw_osd_is_open()) gw_osd_key(OSD_MENU);
         s_kbd_open = !s_kbd_open;
         s_kbd_key = -1;
     }
 
-    if (s_kbd_open) {
+    if (gw_osd_is_open()) {
+        osd_input(js);
+    } else if (s_kbd_open) {
         int row = s_kbd_sel / 10, col = s_kbd_sel % 10;
         if (PRESSED(js, ODROID_INPUT_UP)) row = (row + 3) % 4;
         if (PRESSED(js, ODROID_INPUT_DOWN)) row = (row + 1) % 4;
@@ -573,7 +498,7 @@ static void input(const odroid_gamepad_state_t &js) {
                       js.values[ODROID_INPUT_LEFT], js.values[ODROID_INPUT_RIGHT],
                       js.values[ODROID_INPUT_A]);
         if (js.values[ODROID_INPUT_B]) key_down(s_key_b);
-        if (js.values[ODROID_INPUT_SELECT] || js.values[ODROID_INPUT_Y]) key_down(s_key_time);
+        if (js.values[ODROID_INPUT_SELECT]) key_down(s_key_time);
     }
     s_prev = js;
 }
@@ -659,34 +584,15 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
     snprintf(s_zoom_value, sizeof(s_zoom_value), "%s", gw_i18n(s_zoom ? i18n_zoomed : i18n_border));
     snprintf(s_fast_value, sizeof(s_fast_value), "%s", gw_i18n(s_fast_tape ? i18n_yes : i18n_no));
     model_value();
-    joy_value();
     odroid_dialog_choice_t options[] = {
         { 100, gw_i18n(i18n_model), s_model_value, 1, &model_cb },
         { 106, gw_i18n(i18n_screen), s_zoom_value, 1, &zoom_cb },
-        { 101, gw_i18n(i18n_joy), s_joy_value, 1, &joy_cb },
-        { 105, gw_i18n(i18n_tape), s_tape_value, 1, &tape_cb },
-        { 103, gw_i18n(i18n_key_b), s_key_b_value, 1, &key_b_cb },
-        { 104, gw_i18n(i18n_key_time), s_key_time_value, 1, &key_time_cb },
         { 102, gw_i18n(i18n_fast), s_fast_value, 1, &fast_cb },
-        { 107, gw_i18n(i18n_restart), (char *)"", 1, &restart_cb },
         ODROID_DIALOG_CHOICE_LAST,
     };
 
     s_path = (ACTIVE_FILE && ACTIVE_FILE->path[0]) ? ACTIVE_FILE->path : "";
     game_cfg_load();
-    joy_value();
-    {
-        size_t sl = s_path.find_last_of('/');
-        snprintf(s_tape_value, sizeof(s_tape_value), "%s", "-");
-        std::string e = FileUtils::getLCaseExt(s_path);
-        if (e == "tap" || e == "tzx") {
-            std::string n = s_path.substr(sl + 1);
-            if (n.size() > 16) n = n.substr(0, 7) + ".." + n.substr(n.size() - 7);
-            snprintf(s_tape_value, sizeof(s_tape_value), "%s", n.c_str());
-        }
-    }
-    snprintf(s_key_b_value, sizeof(s_key_b_value), "%s", zx_keys[s_key_b].label);
-    snprintf(s_key_time_value, sizeof(s_key_time_value), "%s", zx_keys[s_key_time].label);
     std::string ext = FileUtils::getLCaseExt(s_path);
     const char *first = (ext == "tap" || ext == "tzx") ? k_models[s_model] : "48K";
     gw_zx_setup(first);
@@ -714,12 +620,6 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
         odroid_input_read_gamepad(&joystick);
         common_emu_input_loop(&joystick, options, &repaint);
         common_emu_input_loop_handle_turbo(&joystick);
-        if (s_restart) {
-            s_restart = false;
-            Tape::Stop();
-            load_game();
-            audio_restart();
-        }
         if (s_model_changed) {
             s_model_changed = false;
             std::string e = FileUtils::getLCaseExt(s_path);
@@ -730,12 +630,14 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
         }
         input(joystick);
 
-        gw_run_frame();
+        bool paused = gw_osd_is_open();     /* the machine waits under the menu */
+        if (!paused)
+            gw_run_frame();
 
         /* A tape playing in real time (.tzx): run more frames while ~14 ms
          * of the 20 ms frame are left, with the keys as they are. Only the
          * last one is shown and heard. */
-        if (s_fast_tape && Tape::tapeStatus == TAPE_LOADING && !s_kbd_open) {
+        if (!paused && s_fast_tape && Tape::tapeStatus == TAPE_LOADING && !s_kbd_open) {
             uint32_t t0 = HAL_GetTick();
             for (int i = 0; i < 40 && Tape::tapeStatus == TAPE_LOADING && HAL_GetTick() - t0 < 14; i++) {
                 wdog_refresh();
@@ -749,7 +651,7 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
             lcd_swap();
         }
 
-        submit_audio();
+        submit_audio(paused);
         common_emu_sound_sync(false);
     }
 }

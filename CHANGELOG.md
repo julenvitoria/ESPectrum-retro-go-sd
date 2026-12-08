@@ -6,6 +6,15 @@ tags match a section heading (CI uses that section as the release notes).
 
 ## [Unreleased]
 
+### Added
+
+- The core's own menu, in the style of ESPectrum's (GAME; SELECT on a
+  Zelda unit): keyboard, tape (play/stop, rewind, go to a block, another
+  tape of the folder, most alike first), disk, machine (model, open the
+  game again, reset to BASIC), joystick and buttons, POKE. The game waits
+  while it is open. The keyboard is in it (START on a Zelda unit opens it
+  at once); joystick, buttons, tape and restart left Retro-Go's options.
+
 ### Changed
 
 - The per-game settings go to `/data/zxspectrum/cfg/` and the tape's index to

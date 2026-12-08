@@ -28,6 +28,7 @@ src/gw/gw_esp.cpp \
 src/gw/gw_video.cpp \
 src/gw/gw_roms.cpp \
 src/gw/gw_zx.cpp \
+src/gw/gw_osd.cpp \
 src/gw/gw_string.cpp
 
 CORE_C_INCLUDES := -Isrc/compat -Isrc/espectrum -Isrc/gw

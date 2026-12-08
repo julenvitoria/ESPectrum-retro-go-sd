@@ -27,6 +27,9 @@ la consola (pantalla, sonido, botones, teclado, menús y save states).
   programa en BASIC si el disco no tiene `boot`).
 - **Save states de Retro-Go**, con vista previa. Guardan por dónde va la
   cinta y el disco que hay en la unidad.
+- Un **menú como el de ESPectrum** (GAME): reproductor de cinta con sus
+  bloques, cintas y discos de la carpeta, modelo y reset, joystick y
+  botones, POKEs.
 - Un **teclado en pantalla** con las 40 teclas del Spectrum.
 - Joystick: **Kempston**, **Sinclair**, **Cursor** o **QAOP + Espacio**.
 
@@ -73,15 +76,40 @@ TR-DOS es de Technology Research y va incluida igual que en ESPectrum. Ver
 
 | Botón | En el juego | Con el teclado abierto |
 | ----- | ----------- | ---------------------- |
-| Cruceta | Joystick (el tipo, en las opciones) | Moverse por las teclas |
+| Cruceta | Joystick (el tipo, en el menú) | Moverse por las teclas |
 | A | Disparo | Pulsar la tecla (se mantiene mientras sujetas A) |
-| B | ENTER (cualquier tecla: ver las opciones) | Cerrar el teclado |
-| TIME | ESPACIO (cualquier tecla: ver las opciones) | — |
-| GAME | Abrir el teclado | Cerrar el teclado |
+| B | ENTER (cualquier tecla: ver el menú) | Cerrar el teclado |
+| TIME | ESPACIO (cualquier tecla: ver el menú) | — |
+| GAME | Abrir el menú del core (abajo) | Cerrar el teclado |
 | PAUSE/SET | Menú de Retro-Go | Menú de Retro-Go |
+
+En la Zelda, **SELECT** también abre el menú y **START** abre el teclado
+directamente.
 
 En el teclado, **CAP** (Caps Shift) y **SYM** (Symbol Shift) se quedan
 pulsadas para la siguiente tecla: eliges CAP y luego la tecla.
+
+## El menú del core (GAME)
+
+Un menú al estilo del de ESPectrum; el juego espera mientras está abierto.
+Arriba y abajo eligen, A entra o lo hace, B vuelve atrás (o lo cierra en el
+primer nivel), ← → cambian un valor o pasan página en una lista, GAME lo
+cierra.
+
+- **Teclado**: el teclado en pantalla.
+- **Cinta**: *Play / Stop* (y el bloque por el que va), *Rebobinar*, *Ir a
+  un bloque* (los bloques de la cinta: programas, datos, pausas…), *Meter
+  otra cinta* (los `.tap`/`.tzx` de la carpeta del juego, primero los de
+  nombre más parecido: la cara B, la siguiente parte).
+- **Disco (TR-DOS)**: mete otro `.trd`/`.scl` de la carpeta en la unidad
+  A, para juegos de varios discos.
+- **Máquina**: el *Modelo*, *Abrir el juego otra vez* (las cintas, en ese
+  modelo) y *Reset a BASIC* en ese modelo.
+- **Joystick y botones**: Kempston, Sinclair (6 7 8 9, disparo 0), Cursor
+  (5 6 7 8, disparo 0) o QAOP con Espacio para disparar; la tecla que pulsan
+  B y TIME (← → recorren las 40 teclas).
+- **POKE**: una dirección y un valor (A sobre uno de ellos: ← → eligen la
+  cifra, ↑ ↓ la cambian) y *Hacer el POKE*: vidas infinitas y similares.
 
 ## Opciones (PAUSE/SET → Opciones)
 
@@ -90,15 +118,6 @@ pulsadas para la siguiente tecla: eliges CAP y luego la tecla.
   vuelve a abrir solo en un 128K). Los snapshots eligen el suyo.
 - **Pantalla**: *Con borde* (la imagen entera, 1:1) o *Ampliada* (la
   pantalla de 256x192 sin el borde, 1,25 veces más grande).
-- **Cruceta + A**: Kempston, Sinclair (6 7 8 9, disparo 0), Cursor (5 6 7 8,
-  disparo 0) o QAOP con Espacio para disparar.
-- **Cinta (A: meter)**: los `.tap`/`.tzx` de la carpeta del juego. ← →
-  eligen uno y A lo mete en el lector: la cara B o la siguiente parte de un
-  juego (un `.tap` se lee cuando el juego lo pide, un `.tzx` empieza a
-  sonar).
-- **Botón B**, **Botón TIME**: la tecla del Spectrum que pulsa cada uno
-  (← → recorren las 40 teclas).
-- **Reiniciar el juego**: vuelve a abrir el juego desde el principio.
 - **Carga rápida de cintas**: un `.tzx` va todo lo rápido que puede la
   consola mientras suena la cinta (Sí por defecto).
 

@@ -752,6 +752,22 @@ bool gw_insert_tape(const std::string &path) {
     return true;
 }
 
+/* Another disk in drive A (TR-DOS, the machine is not reset), or none. */
+bool gw_insert_disk(const std::string &path) {
+    if (!rvmWD1793InsertDisk(&ESPectrum::fdd, 0, path))
+        return false;
+    s_disk_path = path;
+    return true;
+}
+
+const std::string &gw_disk_path(void) { return s_disk_path; }
+
+/* The machine reset into BASIC as `model`; the tape and disk stay in. */
+void gw_reset_model(const char *model) {
+    Config::requestMachine(model, "");
+    ESPectrum::reset();
+}
+
 /* ------------------------------------------------------------------ */
 /* The tape in save states                                             */
 /* ------------------------------------------------------------------ */

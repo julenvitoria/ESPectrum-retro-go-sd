@@ -31,6 +31,11 @@ bool gw_load_file(const std::string &path, const char *tape_model);
 void gw_esp_extra_restore(const std::string &esp_path);
 /* Another tape in the deck (no LOAD typed): .tap waits, .tzx plays. */
 bool gw_insert_tape(const std::string &path);
+/* Another disk in drive A (no reset); the disk in it ("" if none). */
+bool gw_insert_disk(const std::string &path);
+const std::string &gw_disk_path(void);
+/* The machine reset into BASIC as `model` ("48K"...). */
+void gw_reset_model(const char *model);
 /* One frame of emulation; audioBuffer holds samplesPerFrame u8 samples. */
 void gw_run_frame(void);
 /* Called by ESPectrum::reset() when the model may have changed. */
