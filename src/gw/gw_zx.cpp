@@ -87,13 +87,18 @@ extern "C" int fscanf(FILE *f, const char *fmt, ...) {
     return n;
 }
 
-/* The tape code writes an index of the tape's blocks here (tapinfo). */
-#define TMP_DIR "/retro-go/espectrum"
-std::string gw_tmp_dir(void) {
-    if (!rg_storage_exists(TMP_DIR))
-        rg_storage_mkdir(TMP_DIR);
-    return std::string(TMP_DIR);
+/* <base>/espectrum, made if missing: Retro-Go's folders on the card. */
+static std::string zx_dir(const char *base) {
+    if (!rg_storage_exists(base))
+        rg_storage_mkdir(base);
+    std::string d = std::string(base) + "/espectrum";
+    if (!rg_storage_exists(d.c_str()))
+        rg_storage_mkdir(d.c_str());
+    return d;
 }
+
+/* The tape code writes an index of the tape's blocks here (tapinfo). */
+std::string gw_tmp_dir(void) { return zx_dir(RG_BASE_PATH_CACHE); }
 
 void gw_frame_hook(void) { wdog_refresh(); }
 
@@ -257,16 +262,20 @@ static bool joy_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t
     return ev == ODROID_DIALOG_ENTER;
 }
 
-/* Per game: /retro-go/espectrum/<game>.cfg ("joy N", "b N", "time N").
+/* Per game: /retro-go/config/espectrum/<game>.cfg ("joy N", "b N",
+ * "time N"); v0.0.2 kept them in /retro-go/espectrum/, still read.
  * The joystick type chosen last is also the default for new games. */
 static std::string s_path;
-static std::string game_cfg_path(void) {
+static std::string game_cfg_name(void) {
     size_t sl = s_path.find_last_of('/');
-    return gw_tmp_dir() + "/" + (sl == std::string::npos ? s_path : s_path.substr(sl + 1)) + ".cfg";
+    return (sl == std::string::npos ? s_path : s_path.substr(sl + 1)) + ".cfg";
 }
+static std::string game_cfg_path(void) { return zx_dir(RG_BASE_PATH_CONFIG) + "/" + game_cfg_name(); }
 
 static void game_cfg_load(void) {
     FILE *f = fopen(game_cfg_path().c_str(), "r");
+    if (!f)
+        f = fopen((std::string(RG_BASE_PATH "/espectrum/") + game_cfg_name()).c_str(), "r");
     if (!f)
         return;
     char line[32];

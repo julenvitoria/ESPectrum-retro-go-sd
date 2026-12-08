@@ -6,6 +6,12 @@ tags match a section heading (CI uses that section as the release notes).
 
 ## [Unreleased]
 
+### Changed
+
+- The per-game settings go to `/retro-go/config/espectrum/` and the tape's
+  index to `/retro-go/cache/espectrum/`, Retro-Go's folders for them
+  (settings left in `/retro-go/espectrum/` by v0.0.2 are still read).
+
 ### Added
 
 - ESPectrum's emulation (EremusOne/ESPectrum `2a2c335`) as a Retro-Go SD

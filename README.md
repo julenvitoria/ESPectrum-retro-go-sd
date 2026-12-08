@@ -91,7 +91,7 @@ pressed for the next key: choose CAP, then the key.
   tape plays (Yes by default).
 
 The joystick type and the B and TIME keys are kept for each game (in
-`/retro-go/espectrum/<game>.cfg`); the joystick type chosen last is also
+`/retro-go/config/espectrum/<game>.cfg`); the joystick type chosen last is also
 the one a new game starts with. The model, the screen and fast loading are the
 same for every game.
 
