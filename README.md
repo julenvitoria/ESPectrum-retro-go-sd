@@ -24,7 +24,7 @@ console side (screen, sound, buttons, keyboard, menus and save states).
   loads (see the options).
 - **TR-DOS disks** `.trd`, `.scl`: opened on a Pentagon with the Beta Disk,
   which starts the disk by itself (TR-DOS, `RUN`, or `RUN "name"` with its
-  first BASIC program when the disk has no `boot`). Needs `trdos.rom`.
+  first BASIC program when the disk has no `boot`).
 - **Retro-Go save states**, with previews. They keep the tape's position
   and the disk in the drive.
 - An **on-screen keyboard** with the Spectrum's 40 keys.
@@ -51,13 +51,12 @@ The core reads the ROMs from the card, with the names
 | Pentagon 128 | `128p-0.rom` and `128p-1.rom` (or `pentagon.rom`) |
 | TR-DOS (Pentagon) | `trdos.rom` |
 
-The release zip already has the 48K, 128K and +2A ones: they are Amstrad's,
-who allows them to be distributed for use with emulators
-([permission](http://www.worldofspectrum.org/permits/amstrad-roms.txt), see
-`ROMS-COPYRIGHT.txt`). The Pentagon and TR-DOS ones are not covered by that
-permission and are not included: put them there yourself if you have them.
-Without the Pentagon ones it runs on the 128K ROMs; TR-DOS disks need
-`trdos.rom`.
+The release zip already has all of them. Amstrad's (48K, 128K, +2A and the
+Pentagon's, which are the 128K's) are distributed with Amstrad's permission
+for use with emulators
+([permission](http://www.worldofspectrum.org/permits/amstrad-roms.txt));
+TR-DOS's is Technology Research's, included as ESPectrum includes it. See
+`ROMS-COPYRIGHT.txt`.
 
 ## Controls
 

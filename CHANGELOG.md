@@ -10,9 +10,9 @@ tags match a section heading (CI uses that section as the release notes).
 
 - ESPectrum's emulation (EremusOne/ESPectrum `2a2c335`) as a Retro-Go SD
   core: ZX Spectrum 48K, 128K, +2A and Pentagon 128.
-- The release zip carries the 48K, 128K and +2A/+3 ROMs in
-  `bios/zxspectrum/` (Amstrad's permission, `ROMS-COPYRIGHT.txt`); the
-  Pentagon and TR-DOS ROMs are not included.
+- The release zip carries every ROM the core uses in `bios/zxspectrum/`:
+  48K, 128K, +2A/+3 and Pentagon (Amstrad's permission) and TR-DOS 5.03
+  (as ESPectrum includes it); see `ROMS-COPYRIGHT.txt`.
 - Snapshots `.z80`, `.sna`, `.sp`; tapes `.tap` (instant) and `.tzx` (real
   time, sped up while loading). A `.tap` whose game has a loader of its
   own starts playing when that loader waits for it (ESPectrum leaves that

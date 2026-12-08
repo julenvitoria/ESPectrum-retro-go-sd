@@ -24,7 +24,7 @@ la consola (pantalla, sonido, botones, teclado, menús y save states).
   aceleradas mientras cargan (ver las opciones).
 - **Discos TR-DOS** `.trd`, `.scl`: se abren en un Pentagon con la Beta
   Disk, que arranca el disco solo (TR-DOS, `RUN`, o `RUN "nombre"` con su primer
-  programa en BASIC si el disco no tiene `boot`). Hace falta `trdos.rom`.
+  programa en BASIC si el disco no tiene `boot`).
 - **Save states de Retro-Go**, con vista previa. Guardan por dónde va la
   cinta y el disco que hay en la unidad.
 - Un **teclado en pantalla** con las 40 teclas del Spectrum.
@@ -51,12 +51,12 @@ El core lee las ROM de la tarjeta, con los nombres que usa
 | Pentagon 128 | `128p-0.rom` y `128p-1.rom` (o `pentagon.rom`) |
 | TR-DOS (Pentagon) | `trdos.rom` |
 
-El zip de la release ya trae las de 48K, 128K y +2A: son de Amstrad, que
-permite distribuirlas para usarlas con emuladores
-([permiso](http://www.worldofspectrum.org/permits/amstrad-roms.txt), ver
-`ROMS-COPYRIGHT.txt`). Las de Pentagon y TR-DOS no entran en ese permiso y
-no vienen incluidas: ponlas tú si las tienes. Sin las de Pentagon, este usa
-las del 128K; los discos TR-DOS necesitan `trdos.rom`.
+El zip de la release ya las trae todas. Las de Amstrad (48K, 128K, +2A y
+las del Pentagon, que son las del 128K) se distribuyen con su permiso para
+usarlas con emuladores
+([permiso](http://www.worldofspectrum.org/permits/amstrad-roms.txt)); la de
+TR-DOS es de Technology Research y va incluida igual que en ESPectrum. Ver
+`ROMS-COPYRIGHT.txt`.
 
 ## Controles
 

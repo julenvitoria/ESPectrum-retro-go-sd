@@ -1,19 +1,31 @@
 ZX Spectrum ROMs
 ================
 
-48.rom                    ZX Spectrum 48K
-128-0.rom, 128-1.rom      ZX Spectrum 128K
+48.rom                        ZX Spectrum 48K
+128-0.rom, 128-1.rom          ZX Spectrum 128K
 plus3-0.rom ... plus3-3.rom   ZX Spectrum +2A/+3
+128p-0.rom, 128p-1.rom        Pentagon 128
+trdos.rom                     TR-DOS 5.03 (the Beta Disk interface)
 
-These ROMs are copyright Amstrad plc. Amstrad has kindly given permission
-for them to be redistributed for use with emulators, provided their
-copyright messages are left unaltered and they are not sold; Amstrad keeps
-the copyright. The ROMs here are the original, unmodified images.
+Amstrad's ROMs
+--------------
+48.rom, 128-0.rom, 128-1.rom and plus3-0.rom ... plus3-3.rom are copyright
+Amstrad plc. Amstrad has kindly given permission for them to be
+redistributed for use with emulators, also in modified form, provided
+their copyright messages are left unaltered and they are not sold; Amstrad
+keeps the copyright. These are the original, unmodified images.
 
 The permission (Cliff Lawson, Amstrad, comp.sys.sinclair, 31 August 1999):
 http://www.worldofspectrum.org/permits/amstrad-roms.txt
 
-Not included, not covered by that permission: the Pentagon 128 ROMs
-(128p-0.rom, 128p-1.rom) and the Beta Disk's TR-DOS ROM (trdos.rom).
-Without them the core runs the Pentagon on the 128K ROMs; TR-DOS disks
-(.trd, .scl) need trdos.rom, which you have to supply yourself.
+The Pentagon 128 ROMs are Amstrad's too: 128p-1.rom is byte for byte the
+128K's 128-1.rom, and 128p-0.rom is the 128K's 128-0.rom with the Pentagon's
+changes, Amstrad's copyright message kept.
+
+TR-DOS
+------
+trdos.rom (TR-DOS 5.03) is copyright 1986 Technology Research Ltd (U.K.),
+the makers of the Beta Disk interface. It is included as ESPectrum itself
+includes it, unmodified, for running TR-DOS disks (.trd, .scl). No
+permission from its authors is known; if you are a rights holder and want
+it removed, please open an issue.
