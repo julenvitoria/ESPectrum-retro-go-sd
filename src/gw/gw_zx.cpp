@@ -87,12 +87,12 @@ extern "C" int fscanf(FILE *f, const char *fmt, ...) {
     return n;
 }
 
-/* <base>/espectrum, made if missing: the firmware's folders on the card
+/* <base>/<name>, made if missing: the firmware's folders on the card
  * (config.h: /data for settings and saves, /cache for what can go). */
-static std::string zx_dir(const char *base) {
+static std::string zx_dir(const char *base, const char *name = "espectrum") {
     if (!rg_storage_exists(base))
         rg_storage_mkdir(base);
-    std::string d = std::string(base) + "/espectrum";
+    std::string d = std::string(base) + "/" + name;
     if (!rg_storage_exists(d.c_str()))
         rg_storage_mkdir(d.c_str());
     return d;
@@ -263,7 +263,7 @@ static bool joy_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t
     return ev == ODROID_DIALOG_ENTER;
 }
 
-/* Per game: /data/espectrum/<game>.cfg ("joy N", "b N", "time N");
+/* Per game: /data/zxspectrum/cfg/<game>.cfg ("joy N", "b N", "time N");
  * v0.0.2 kept them in /retro-go/espectrum/, still read.
  * The joystick type chosen last is also the default for new games. */
 static std::string s_path;
@@ -271,7 +271,12 @@ static std::string game_cfg_name(void) {
     size_t sl = s_path.find_last_of('/');
     return (sl == std::string::npos ? s_path : s_path.substr(sl + 1)) + ".cfg";
 }
-static std::string game_cfg_path(void) { return zx_dir(ODROID_BASE_PATH_CONFIG) + "/" + game_cfg_name(); }
+static std::string game_cfg_path(void) {
+    std::string d = zx_dir(ODROID_BASE_PATH_CONFIG, "zxspectrum") + "/cfg";
+    if (!rg_storage_exists(d.c_str()))
+        rg_storage_mkdir(d.c_str());
+    return d + "/" + game_cfg_name();
+}
 
 static void game_cfg_load(void) {
     FILE *f = fopen(game_cfg_path().c_str(), "r");

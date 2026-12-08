@@ -8,7 +8,7 @@ tags match a section heading (CI uses that section as the release notes).
 
 ### Changed
 
-- The per-game settings go to `/data/espectrum/` and the tape's index to
+- The per-game settings go to `/data/zxspectrum/cfg/` and the tape's index to
   `/cache/espectrum/`, the firmware's folders for them, instead of a
   `/retro-go/` folder the firmware does not use (settings left in
   `/retro-go/espectrum/` by v0.0.2 are still read).
