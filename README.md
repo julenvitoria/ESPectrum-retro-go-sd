@@ -58,6 +58,17 @@ for use with emulators
 TR-DOS's is Technology Research's, included as ESPectrum includes it. See
 `ROMS-COPYRIGHT.txt`.
 
+### Folders on the SD card
+
+| Folder | What |
+| ------ | ---- |
+| `/cores/espectrum.bin` | The core |
+| `/bios/zxspectrum/` | The Spectrum ROMs |
+| `/roms/zxspectrum/` | Your games (subfolders are fine) |
+| `/data/zxspectrum/` | Save states, kept there by the firmware (`<game>-N.sav`) |
+| `/data/zxspectrum/cfg/` | Each game's settings: joystick, B and TIME keys (`<game>.cfg`) |
+| `/cache/espectrum/` | The tape's index while one is loaded; can be deleted |
+
 ## Controls
 
 | Button | In the game | With the keyboard open |

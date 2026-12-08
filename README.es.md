@@ -58,6 +58,17 @@ usarlas con emuladores
 TR-DOS es de Technology Research y va incluida igual que en ESPectrum. Ver
 `ROMS-COPYRIGHT.txt`.
 
+### Carpetas de la SD
+
+| Carpeta | Qué hay |
+| ------- | ------- |
+| `/cores/espectrum.bin` | El core |
+| `/bios/zxspectrum/` | Las ROM del Spectrum |
+| `/roms/zxspectrum/` | Tus juegos (pueden ir en subcarpetas) |
+| `/data/zxspectrum/` | Los save states, que guarda ahí el firmware (`<juego>-N.sav`) |
+| `/data/zxspectrum/cfg/` | Los ajustes de cada juego: joystick y teclas de B y TIME (`<juego>.cfg`) |
+| `/cache/espectrum/` | El índice de la cinta que esté cargada; se puede borrar |
+
 ## Controles
 
 | Botón | En el juego | Con el teclado abierto |
