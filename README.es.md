@@ -92,7 +92,7 @@ pulsadas para la siguiente tecla: eliges CAP y luego la tecla.
   consola mientras suena la cinta (Sí por defecto).
 
 El tipo de joystick y las teclas de B y TIME se guardan para cada juego (en
-`/retro-go/config/espectrum/<juego>.cfg`); el último joystick elegido es también el
+`/data/espectrum/<juego>.cfg`); el último joystick elegido es también el
 que usa un juego nuevo. El modelo, la pantalla y la carga rápida son
 los mismos para todos los juegos.
 
