@@ -6,7 +6,7 @@ tags match a section heading (CI uses that section as the release notes).
 
 ## [Unreleased]
 
-## [v0.0.3] - 2026-12-09
+## [v0.1.0] - 2026-12-09
 
 ### Added
 
