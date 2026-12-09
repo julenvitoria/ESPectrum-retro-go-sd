@@ -88,8 +88,9 @@ extern "C" int fscanf(FILE *f, const char *fmt, ...) {
     return n;
 }
 
-/* <base>/<name>, made if missing: the firmware's folders on the card
- * (config.h: /data for settings and saves, /cache for what can go). */
+/* <base>/<name>, made if missing. Everything of the core goes under
+ * /data/zxspectrum (config.h: ODROID_BASE_PATH_SAVES/_CONFIG/_TEMP are all
+ * /data; the firmware never makes a /cache of its own). */
 static std::string zx_dir(const char *base, const char *name = "espectrum") {
     if (!rg_storage_exists(base))
         rg_storage_mkdir(base);
@@ -100,7 +101,12 @@ static std::string zx_dir(const char *base, const char *name = "espectrum") {
 }
 
 /* The tape code writes an index of the tape's blocks here (tapinfo). */
-std::string gw_tmp_dir(void) { return zx_dir(ODROID_BASE_PATH "/cache"); }
+std::string gw_tmp_dir(void) {
+    std::string d = zx_dir(ODROID_BASE_PATH_TEMP, "zxspectrum") + "/tmp";
+    if (!rg_storage_exists(d.c_str()))
+        rg_storage_mkdir(d.c_str());
+    return d;
+}
 
 void gw_frame_hook(void) { wdog_refresh(); }
 

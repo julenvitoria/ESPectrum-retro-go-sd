@@ -70,7 +70,7 @@ TR-DOS es de Technology Research y va incluida igual que en ESPectrum. Ver
 | `/roms/zxspectrum/` | Tus juegos (pueden ir en subcarpetas) |
 | `/data/zxspectrum/` | Los save states, que guarda ahí el firmware (`<juego>-N.sav`) |
 | `/data/zxspectrum/cfg/` | Los ajustes de cada juego: joystick y teclas de A y TIME (`<juego>.cfg`) |
-| `/cache/espectrum/` | El índice de la cinta que esté cargada; se puede borrar |
+| `/data/zxspectrum/tmp/` | El índice de la cinta que esté cargada; se puede borrar |
 
 ## Controles
 
