@@ -411,6 +411,7 @@ static void osd_scan_dir(const char *dir, void (*cb)(const char *, void *), void
     rg_storage_scandir(dir, &osd_scan_cb, &c, RG_SCANDIR_FILES);
 }
 static GwOsdHost s_osd_host;
+static bool s_osd_dirty;           /* the menu must be drawn again */
 
 static void osd_open(void) {
     s_osd_host.spanish = !strcmp(gw_i18n(i18n_yes), "Si");
@@ -424,6 +425,7 @@ static void osd_open(void) {
     s_osd_host.scan_dir = &osd_scan_dir;
     s_kbd_open = false;
     gw_osd_open(&s_osd_host);
+    s_osd_dirty = true;
 }
 
 /* Menu keys with repeat: the first at once, then after 400 ms every 90 ms. */
@@ -438,9 +440,11 @@ static void osd_input(const odroid_gamepad_state_t &js) {
     for (auto &m : map) {
         if (PRESSED(js, m[0])) {
             gw_osd_key(m[1]);
+            s_osd_dirty = true;
             s_rep_at = now + 400;
         } else if (js.values[m[0]] && m[0] <= ODROID_INPUT_RIGHT && (int32_t)(now - s_rep_at) >= 0) {
             gw_osd_key(m[1]);
+            s_osd_dirty = true;
             s_rep_at = now + 90;
         }
         if (!gw_osd_is_open()) break;
@@ -645,10 +649,15 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
             }
         }
 
-        if (draw_frame) {
+        /* Under the menu the picture changes only with a key (or a message):
+           drawing it again every frame showed it half-drawn now and then. */
+        if (draw_frame && (!paused || s_osd_dirty || s_msg[0])) {
+            while (lcd_is_swap_pending())   /* never draw into the buffer on show */
+                wdog_refresh();
             draw((uint8_t *)lcd_get_active_buffer());
             common_ingame_overlay();
             lcd_swap();
+            s_osd_dirty = false;
         }
 
         submit_audio(paused);
