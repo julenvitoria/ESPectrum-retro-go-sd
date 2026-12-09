@@ -323,6 +323,13 @@ int main(int argc, char **argv) {
     }
     int64_t t1 = esp_timer_get_time();
     fprintf(stderr, "[zx] while running: %zu allocations, %zu bytes\n", g_news - news0, g_new_bytes - bytes0);
+    if (getenv("ZX_DUMP")) {          /* the 64 KB the Z80 sees, for a disassembler */
+        FILE *d = fopen(getenv("ZX_DUMP"), "wb");
+        if (d) {
+            for (int a = 0; a < 0x10000; a++) fputc(MemESP::readbyte(a), d);
+            fclose(d);
+        }
+    }
     if (wav) {
         fseek(wav, 0, SEEK_SET);
         wav_header(wav, 31250, audio_bytes);
