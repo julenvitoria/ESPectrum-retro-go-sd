@@ -6,49 +6,58 @@ tags match a section heading (CI uses that section as the release notes).
 
 ## [Unreleased]
 
+## [v0.0.3] - 2026-12-09
+
 ### Added
 
 - The core's own menu, in the style of ESPectrum's (GAME; SELECT on a
   Zelda unit): keyboard, tape (play/stop, rewind, go to a block, another
   tape of the folder, most alike first), disk, machine (model, open the
   game again, reset to BASIC), joystick and buttons, POKE. The game waits
-  while it is open. The keyboard is in it (START on a Zelda unit opens it
-  at once); joystick, buttons, tape and restart left Retro-Go's options.
+  while it is open and the screen does not flicker. START on a Zelda unit
+  opens the keyboard at once.
 - Holding a direction of the D-pad repeats it in the menu and on the
   on-screen keyboard, like a computer's keys.
-- In the menu B goes in and A goes back; on the keyboard B presses the key
-  and A is DELETE (both held like a real key).
-
-### Changed
-
-- In the game B is the joystick's fire and A the key chosen (ENTER unless
-  changed), as on an arcade: the first button is the fire. The menu item is
-  now "A button"; a `.cfg` saved by v0.0.2 keeps its key.
-- The per-game settings go to `/data/zxspectrum/cfg/` and the tape's index to
-  `/data/zxspectrum/tmp/`, next to the save states, instead of a
-  `/retro-go/` folder the firmware does not use (settings left in
-  `/retro-go/espectrum/` by v0.0.2 are still read).
-
-### Added
-
-- ESPectrum's emulation (EremusOne/ESPectrum `2a2c335`) as a Retro-Go SD
-  core: ZX Spectrum 48K, 128K, +2A and Pentagon 128.
-- The release zip carries every ROM the core uses in `bios/zxspectrum/`:
-  48K, 128K, +2A/+3 and Pentagon (Amstrad's permission) and TR-DOS 5.03
-  (as ESPectrum includes it); see `ROMS-COPYRIGHT.txt`.
-- Snapshots `.z80`, `.sna`, `.sp`; tapes `.tap` (instant) and `.tzx` (real
-  time, sped up while loading). A `.tap` whose game has a loader of its
-  own starts playing when that loader waits for it (ESPectrum leaves that
-  to the player's play key).
 - A tape with "128" in its name opens on a 128K; one opened on a 48K whose
   game resets it (it needs a 128K) opens again on a 128K by itself.
 - `.tzx` tapes stopped by a "stop the tape" block go on by themselves when
   a loader waits for the next part; a block with no pause before that stop
   keeps its last edge (ESPectrum dropped it, and the ROM gave "Tape
   loading error").
-- Retro-Go save states (ESPectrum's own snapshot format).
 - `.z80` snapshots marked SamRam open as 48K, and TR-DOS disks whose
   catalogue has no disk type open by their size (ESPectrum refuses both).
+- The release zip also carries the Pentagon and TR-DOS 5.03 ROMs (as
+  ESPectrum includes them), so every ROM the core uses is in it.
+
+### Changed
+
+- Buttons. In the game B is the joystick's fire and A the key chosen (ENTER
+  unless changed), as on an arcade; the menu item is now "A button" and a
+  `.cfg` saved by v0.0.2 keeps its key. In the menu B goes in and A goes
+  back; on the keyboard B presses the key and A is DELETE (both held like a
+  real key).
+- Joystick, buttons, tape and restart moved from Retro-Go's options to the
+  core's menu; Retro-Go's options keep the model for tapes, the screen and
+  fast tape loading.
+- The per-game settings go to `/data/zxspectrum/cfg/` and the tape's index to
+  `/data/zxspectrum/tmp/`, next to the save states, instead of a
+  `/retro-go/` folder the firmware does not use (settings left in
+  `/retro-go/espectrum/` by v0.0.2 are still read).
+
+## [v0.0.2] - 2026-12-07
+
+### Added
+
+- ESPectrum's emulation (EremusOne/ESPectrum `2a2c335`) as a Retro-Go SD
+  core: ZX Spectrum 48K, 128K, +2A and Pentagon 128.
+- The release zip carries the 48K, 128K and +2A/+3 ROMs in
+  `bios/zxspectrum/` (Amstrad's permission, `ROMS-COPYRIGHT.txt`); the
+  Pentagon and TR-DOS ROMs are not included.
+- Snapshots `.z80`, `.sna`, `.sp`; tapes `.tap` (instant) and `.tzx` (real
+  time, sped up while loading). A `.tap` whose game has a loader of its
+  own starts playing when that loader waits for it (ESPectrum leaves that
+  to the player's play key).
+- Retro-Go save states (ESPectrum's own snapshot format).
 - TR-DOS disks `.trd` and `.scl` on the Pentagon: reset into TR-DOS and
   RUN typed by the core once the editor is up (`RUN "name"` with the
   first BASIC program when the disk has no `boot`); the disk goes back in after a save state.
