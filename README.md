@@ -36,7 +36,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 | Pentagon 128 | ✅ | with the Beta Disk for TR-DOS |
 | Snapshots `.z80` | ✅ | open at once, on the model they were made on |
 | Snapshots `.sna` | ✅ | 128K ones open on the Pentagon, as in ESPectrum (the format does not say the model) |
-| Snapshots `.sp` | 🟡 | |
+| Snapshots `.sp` | ✅ | not the old version without the "SP" mark, which ESPectrum does not read |
 | Snapshots `.szx` | ❌ | |
 | Tapes `.tap` | ✅ | loaded instantly; see *Tapes and disks* |
 | Tapes `.tzx` | ✅ | played as a real tape, sped up while they load |
