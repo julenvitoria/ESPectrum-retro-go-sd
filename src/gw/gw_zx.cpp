@@ -458,8 +458,9 @@ static void osd_input(const odroid_gamepad_state_t &js) {
             gw_osd_key(d[1]);
             s_osd_dirty = true;
         }
-    if (PRESSED(js, ODROID_INPUT_A) && gw_osd_is_open()) { gw_osd_key(OSD_A); s_osd_dirty = true; }
-    if (PRESSED(js, ODROID_INPUT_B) && gw_osd_is_open()) { gw_osd_key(OSD_B); s_osd_dirty = true; }
+    /* B goes in / does it, A goes back (the user's choice) */
+    if (PRESSED(js, ODROID_INPUT_B) && gw_osd_is_open()) { gw_osd_key(OSD_A); s_osd_dirty = true; }
+    if (PRESSED(js, ODROID_INPUT_A) && gw_osd_is_open()) { gw_osd_key(OSD_B); s_osd_dirty = true; }
 }
 
 static void input(const odroid_gamepad_state_t &js) {
@@ -492,13 +493,16 @@ static void input(const odroid_gamepad_state_t &js) {
         if (fire & (1u << ODROID_INPUT_LEFT)) col = (col + 9) % 10;
         if (fire & (1u << ODROID_INPUT_RIGHT)) col = (col + 1) % 10;
         s_kbd_sel = row * 10 + col;
-        if (PRESSED(js, ODROID_INPUT_A)) {
+        /* B presses the key chosen (held while B is held: the Spectrum
+           repeats it), A is DELETE (CAPS SHIFT + 0), held the same way.
+           GAME or START close the keyboard. */
+        if (PRESSED(js, ODROID_INPUT_B)) {
             if (s_kbd_sel == ZX_KEY_CAPS) s_caps_latched = !s_caps_latched;
             else if (s_kbd_sel == ZX_KEY_SYM) s_sym_latched = !s_sym_latched;
             else s_kbd_key = s_kbd_sel;
         }
         if (s_kbd_key >= 0) {
-            if (js.values[ODROID_INPUT_A]) {
+            if (js.values[ODROID_INPUT_B]) {
                 key_down(s_kbd_key);
                 if (s_caps_latched) key_down(ZX_KEY_CAPS);
                 if (s_sym_latched) key_down(ZX_KEY_SYM);
@@ -507,8 +511,10 @@ static void input(const odroid_gamepad_state_t &js) {
                 s_caps_latched = s_sym_latched = false;
             }
         }
-        if (PRESSED(js, ODROID_INPUT_B))
-            s_kbd_open = false;
+        if (js.values[ODROID_INPUT_A] && s_kbd_key < 0) {
+            key_down(ZX_KEY_CAPS);
+            key_down(zx_key_find("0"));
+        }
     } else {
         joystick_keys(js.values[ODROID_INPUT_UP], js.values[ODROID_INPUT_DOWN],
                       js.values[ODROID_INPUT_LEFT], js.values[ODROID_INPUT_RIGHT],

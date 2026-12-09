@@ -76,10 +76,10 @@ TR-DOS's is Technology Research's, included as ESPectrum includes it. See
 | Button | In the game | With the keyboard open |
 | ------ | ----------- | ---------------------- |
 | D-pad | Joystick (type in the menu) | Move over the keys |
-| A | Fire | Press the key (held while A is held) |
-| B | ENTER (any key: see the menu) | Close the keyboard |
+| A | Fire | DELETE (held: it repeats) |
+| B | ENTER (any key: see the menu) | Press the key chosen (held while B is held) |
 | TIME | SPACE (any key: see the menu) | — |
-| GAME | Open the core's menu (below) | Close the keyboard |
+| GAME | Open the core's menu (below) | Close the keyboard (START too) |
 | PAUSE/SET | Retro-Go menu | Retro-Go menu |
 
 On a Zelda unit, **SELECT** also opens the menu and **START** opens the
@@ -91,8 +91,9 @@ pressed for the next key: choose CAP, then the key.
 ## The core's menu (GAME)
 
 A menu in the style of ESPectrum's; the game waits while it is open. Up and
-down choose, A goes in or does it, B goes back (or closes it at the top),
-← → change a value or turn a page of a list, GAME closes it.
+down choose, B goes in or does it, A goes back (or closes it at the top),
+← → change a value or turn a page of a list, GAME closes it. Holding a
+direction repeats it, here and on the keyboard.
 
 - **Keyboard**: the on-screen keyboard.
 - **Tape**: *Play / Stop* (and the block it is at), *Rewind*, *Go to a
@@ -106,7 +107,7 @@ down choose, A goes in or does it, B goes back (or closes it at the top),
 - **Joystick and buttons**: Kempston, Sinclair (6 7 8 9, fire 0), Cursor
   (5 6 7 8, fire 0) or QAOP with Space to fire; the keys B and TIME press
   (← → go through the 40 keys).
-- **POKE**: an address and a value (A on one of them: ← → choose a digit,
+- **POKE**: an address and a value (B on one of them: ← → choose a digit,
   ↑ ↓ change it), then *Do the POKE*: infinite lives and the like.
 
 ## Options (PAUSE/SET → Options)

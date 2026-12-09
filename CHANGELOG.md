@@ -16,6 +16,8 @@ tags match a section heading (CI uses that section as the release notes).
   at once); joystick, buttons, tape and restart left Retro-Go's options.
 - Holding a direction of the D-pad repeats it in the menu and on the
   on-screen keyboard, like a computer's keys.
+- In the menu B goes in and A goes back; on the keyboard B presses the key
+  and A is DELETE (both held like a real key).
 
 ### Changed
 

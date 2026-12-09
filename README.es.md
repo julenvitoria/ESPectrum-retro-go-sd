@@ -77,10 +77,10 @@ TR-DOS es de Technology Research y va incluida igual que en ESPectrum. Ver
 | Botón | En el juego | Con el teclado abierto |
 | ----- | ----------- | ---------------------- |
 | Cruceta | Joystick (el tipo, en el menú) | Moverse por las teclas |
-| A | Disparo | Pulsar la tecla (se mantiene mientras sujetas A) |
-| B | ENTER (cualquier tecla: ver el menú) | Cerrar el teclado |
+| A | Disparo | BORRAR (mantenido, repite) |
+| B | ENTER (cualquier tecla: ver el menú) | Pulsar la tecla elegida (se mantiene mientras sujetas B) |
 | TIME | ESPACIO (cualquier tecla: ver el menú) | — |
-| GAME | Abrir el menú del core (abajo) | Cerrar el teclado |
+| GAME | Abrir el menú del core (abajo) | Cerrar el teclado (START también) |
 | PAUSE/SET | Menú de Retro-Go | Menú de Retro-Go |
 
 En la Zelda, **SELECT** también abre el menú y **START** abre el teclado
@@ -92,9 +92,9 @@ pulsadas para la siguiente tecla: eliges CAP y luego la tecla.
 ## El menú del core (GAME)
 
 Un menú al estilo del de ESPectrum; el juego espera mientras está abierto.
-Arriba y abajo eligen, A entra o lo hace, B vuelve atrás (o lo cierra en el
+Arriba y abajo eligen, B entra o lo hace, A vuelve atrás (o lo cierra en el
 primer nivel), ← → cambian un valor o pasan página en una lista, GAME lo
-cierra.
+cierra. Mantener una dirección la repite, aquí y en el teclado.
 
 - **Teclado**: el teclado en pantalla.
 - **Cinta**: *Play / Stop* (y el bloque por el que va), *Rebobinar*, *Ir a
@@ -108,7 +108,7 @@ cierra.
 - **Joystick y botones**: Kempston, Sinclair (6 7 8 9, disparo 0), Cursor
   (5 6 7 8, disparo 0) o QAOP con Espacio para disparar; la tecla que pulsan
   B y TIME (← → recorren las 40 teclas).
-- **POKE**: una dirección y un valor (A sobre uno de ellos: ← → eligen la
+- **POKE**: una dirección y un valor (B sobre uno de ellos: ← → eligen la
   cifra, ↑ ↓ la cambian) y *Hacer el POKE*: vidas infinitas y similares.
 
 ## Opciones (PAUSE/SET → Opciones)

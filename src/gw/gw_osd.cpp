@@ -561,8 +561,8 @@ void gw_osd_draw(uint8_t *fb) {
     }
 
     const char *hint;
-    if (s_scr == S_POKE && s_edit >= 0) hint = T("<> digit  ^v change  A ok", "<> cifra  ^v cambia  A vale");
-    else if (s_scr == S_BLOCKS || s_scr == S_TAPES || s_scr == S_DISKS) hint = T("A choose  B back  <> page", "A elige  B atras  <> pagina");
-    else hint = T("A choose  B back", "A elige  B atras");
+    if (s_scr == S_POKE && s_edit >= 0) hint = T("<> digit  ^v change  B ok", "<> cifra  ^v cambia  B vale");
+    else if (s_scr == S_BLOCKS || s_scr == S_TAPES || s_scr == S_DISKS) hint = T("B choose  A back  <> page", "B elige  A atras  <> pagina");
+    else hint = T("B choose  A back", "B elige  A atras");
     gw_draw_text(fb, WIN_X + 4, WIN_Y + WIN_H - TITLE_H + 2, hint, C_BWHITE, -1);
 }
