@@ -159,8 +159,12 @@ static void kbd_draw(uint8_t *fb) {
 /* Options (PAUSE/SET menu)                                            */
 /* ------------------------------------------------------------------ */
 
-static const char *k_models[] = { "48K", "128K", "+2A", "Pentagon" };
-#define N_MODELS 4
+/* Retro-Go's setting "zx_model" keeps a model by its place here: only add at
+ * the end (v0.1.0 had the first four). The menu shows gw_models' order. */
+static const char *const k_model_ids[] = { "48K", "128K", "+2A", "Pentagon", "+2" };
+#define N_MODEL_IDS (int)(sizeof(k_model_ids) / sizeof(k_model_ids[0]))
+#define N_MODELS gw_model_count
+#define k_models gw_models
 
 static void game_cfg_save(void);
 
@@ -194,7 +198,9 @@ static void model_value(void) { snprintf(s_model_value, sizeof(s_model_value), "
 static bool model_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
     if (ev == ODROID_DIALOG_PREV || ev == ODROID_DIALOG_NEXT) {
         s_model = (s_model + (ev == ODROID_DIALOG_NEXT ? 1 : N_MODELS - 1)) % N_MODELS;
-        odroid_settings_app_int32_set("zx_model", s_model);
+        for (int i = 0; i < N_MODEL_IDS; i++)
+            if (!strcmp(k_model_ids[i], k_models[s_model]))
+                odroid_settings_app_int32_set("zx_model", i);
         s_model_changed = true;
     }
     model_value();
@@ -605,7 +611,7 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
     lcd_clear_buffers();
     set_palette();
 
-    s_model = odroid_settings_app_int32_get("zx_model", 0) % N_MODELS;
+    s_model = gw_model_index(k_model_ids[odroid_settings_app_int32_get("zx_model", 0) % N_MODEL_IDS]);
     s_joy = odroid_settings_app_int32_get("zx_joy", 0) % N_JOY_OPT;
     s_fast_tape = odroid_settings_app_int32_get("zx_fasttape", 1) ? 1 : 0;
     s_zoom = odroid_settings_app_int32_get("zx_zoom", 0) ? 1 : 0;

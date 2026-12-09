@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <string>
 
-enum { GW_ROM_48K, GW_ROM_128K, GW_ROM_PLUS2A, GW_ROM_PENTAGON, GW_ROM_TRDOS, GW_ROM_COUNT };
+enum { GW_ROM_48K, GW_ROM_128K, GW_ROM_PLUS2A, GW_ROM_PENTAGON, GW_ROM_TRDOS, GW_ROM_PLUS2, GW_ROM_COUNT };
 
 /* 16 KB page `page` of a ROM set; a page of 0xFF if it cannot be had. */
 const uint8_t *gw_rom(int set, int page);
@@ -36,6 +36,11 @@ bool gw_insert_disk(const std::string &path);
 const std::string &gw_disk_path(void);
 /* The machine reset into BASIC as `model` ("48K"...). */
 void gw_reset_model(const char *model);
+extern const char *const gw_models[];    /* the models offered, in menu order */
+extern const int gw_model_count;
+int gw_model_index(const char *model);   /* in gw_models, 0 if not there */
+const char *gw_model(void);              /* "48K" "128K" "+2" "+2A" "Pentagon" */
+void gw_request_model(const char *model);
 /* One frame of emulation; audioBuffer holds samplesPerFrame u8 samples. */
 void gw_run_frame(void);
 /* Called by ESPectrum::reset() when the model may have changed. */

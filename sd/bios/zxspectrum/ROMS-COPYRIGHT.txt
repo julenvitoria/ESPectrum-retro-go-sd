@@ -3,17 +3,20 @@ ZX Spectrum ROMs
 
 48.rom                        ZX Spectrum 48K
 128-0.rom, 128-1.rom          ZX Spectrum 128K
+plus2-0.rom, plus2-1.rom      ZX Spectrum +2 (the grey one)
 plus3-0.rom ... plus3-3.rom   ZX Spectrum +2A/+3
 128p-0.rom, 128p-1.rom        Pentagon 128
 trdos.rom                     TR-DOS 5.03 (the Beta Disk interface)
 
 Amstrad's ROMs
 --------------
-48.rom, 128-0.rom, 128-1.rom and plus3-0.rom ... plus3-3.rom are copyright
+48.rom, 128-0.rom, 128-1.rom, plus2-0.rom, plus2-1.rom and plus3-0.rom ...
+plus3-3.rom are copyright
 Amstrad plc. Amstrad has kindly given permission for them to be
 redistributed for use with emulators, also in modified form, provided
 their copyright messages are left unaltered and they are not sold; Amstrad
-keeps the copyright. These are the original, unmodified images.
+keeps the copyright. These are the original, unmodified images (the +2's
+as ESPectrum includes them).
 
 The permission (Cliff Lawson, Amstrad, comp.sys.sinclair, 31 August 1999):
 http://www.worldofspectrum.org/permits/amstrad-roms.txt

@@ -342,7 +342,7 @@ int main(int argc, char **argv) {
         }
         printf("REPORT frames=%d last_change=%d pc=%04X halted=%d iff1=%d tape=%d block=%d/%d model=%s allocs=%zu\n",
                ran, last_change, Z80::getRegPC(), (int)Z80::isHalted(), (int)Z80::isIFF1(), (int)Tape::tapeStatus,
-               Tape::tapeCurBlock, Tape::tapeNumBlocks, Config::arch.c_str(), g_news - news0);
+               Tape::tapeCurBlock, Tape::tapeNumBlocks, gw_model(), g_news - news0);
         printf("TEXT %s\n", screen_text(root).c_str());
     }
     fprintf(stderr, "[zx] %d frames in %.2f s (%.0f fps), PC=%04X\n", frames, (t1 - t0) / 1e6,

@@ -114,7 +114,6 @@ void Config::setJoyMap(uint8_t, uint8_t) {}
 
 /* ROM pointers from gw_roms.cpp (SD card or built in). */
 void Config::requestMachine(string newArch, string newRomSet) {
-    (void)newRomSet;
     arch = newArch;
     /* Without its ROMs, +2A runs as a 128K. */
     if (arch == "+2A" && !gw_rom_available(GW_ROM_PLUS2A)) arch = "128K";
@@ -127,9 +126,13 @@ void Config::requestMachine(string newArch, string newRomSet) {
         else
             MemESP::rom[0] = (uint8_t *) gw_rom(GW_ROM_48K, 0);
     } else if (arch == "128K") {
-        romSet = romSet128 = "128K";
-        MemESP::rom[0] = (uint8_t *) gw_rom(GW_ROM_128K, 0);
-        MemESP::rom[1] = (uint8_t *) gw_rom(GW_ROM_128K, 1);
+        /* The grey +2 is a 128K with ROMs of its own (ESPectrum's romSet
+           "+2"); without them it is the 128K. */
+        bool plus2 = (newRomSet == "+2" || newRomSet == "+2es") && gw_rom_available(GW_ROM_PLUS2);
+        int set = plus2 ? GW_ROM_PLUS2 : GW_ROM_128K;
+        romSet = romSet128 = plus2 ? "+2" : "128K";
+        MemESP::rom[0] = (uint8_t *) gw_rom(set, 0);
+        MemESP::rom[1] = (uint8_t *) gw_rom(set, 1);
     } else if (arch == "+2A") {
         romSet = romSet2A = "+2A";
         for (int i = 0; i < 4; i++)
@@ -672,10 +675,31 @@ void gw_run_frame(void) {
         VIDEO::flashing ^= 0x80;
 }
 
+/* The models offered: ESPectrum's machines, plus "+2", which ESPectrum
+ * calls a 128K with the "+2" ROM set. */
+const char *const gw_models[] = { "48K", "128K", "+2", "+2A", "Pentagon" };
+const int gw_model_count = sizeof(gw_models) / sizeof(gw_models[0]);
+
+int gw_model_index(const char *model) {
+    for (int i = 0; i < gw_model_count; i++)
+        if (!strcmp(gw_models[i], model)) return i;
+    return 0;
+}
+
+const char *gw_model(void) {
+    if (Config::arch == "128K" && Config::romSet == "+2") return "+2";
+    return Config::arch.c_str();
+}
+
+void gw_request_model(const char *model) {
+    if (!strcmp(model, "+2")) Config::requestMachine("128K", "+2");
+    else Config::requestMachine(model, "");
+}
+
 /* ESPectrum::setup() for the Game & Watch: everything once, then a reset. */
 void gw_zx_setup(const char *arch) {
     MemESP::Init();
-    Config::requestMachine(arch, "");
+    gw_request_model(arch);
     VIDEO::Init();
     gw_video_init();
     Tape::Init();
@@ -696,8 +720,8 @@ bool gw_load_file(const std::string &path, const char *tape_model) {
         size_t sl0 = path.find_last_of('/');
         if (!strcmp(tape_model, "48K") && path.find("128", sl0 == std::string::npos ? 0 : sl0) != std::string::npos)
             tape_model = "128K";
-        if (Config::arch != tape_model) {
-            Config::requestMachine(tape_model, "");
+        if (strcmp(gw_model(), tape_model)) {
+            gw_request_model(tape_model);
             ESPectrum::reset();
         }
         size_t sl = path.find_last_of('/');
@@ -769,7 +793,7 @@ const std::string &gw_disk_path(void) { return s_disk_path; }
 
 /* The machine reset into BASIC as `model`; the tape and disk stay in. */
 void gw_reset_model(const char *model) {
-    Config::requestMachine(model, "");
+    gw_request_model(model);
     ESPectrum::reset();
 }
 

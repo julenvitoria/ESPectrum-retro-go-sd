@@ -77,7 +77,7 @@ static int s_sel[S_COUNT], s_top[S_COUNT];
 
 static const char *T(const char *en, const char *es) { return H && H->spanish ? es : en; }
 
-static const char *k_models[] = { "48K", "128K", "+2A", "Pentagon" };
+#define k_models gw_models
 static int s_model;                 /* Machine screen: the model chosen */
 
 /* POKE */
@@ -259,7 +259,7 @@ static void build(void) {
     char buf[COLS + 1];
     switch (s_scr) {
     case S_MAIN:
-        snprintf(s_title, sizeof(s_title), "ESPectrum - %s", Config::arch.c_str());
+        snprintf(s_title, sizeof(s_title), "ESPectrum - %s", gw_model());
         item(T("Keyboard", "Teclado"));
         item(T("Tape", "Cinta"));
         item(T("Disk (TR-DOS)", "Disco (TR-DOS)"));
@@ -297,7 +297,7 @@ static void build(void) {
         }
         break;
     case S_MACHINE:
-        snprintf(s_title, sizeof(s_title), "%s %s", T("Machine:", "Maquina:"), Config::arch.c_str());
+        snprintf(s_title, sizeof(s_title), "%s %s", T("Machine:", "Maquina:"), gw_model());
         item(T("Model", "Modelo"), k_models[s_model], true);
         item(T("Open the game again", "Abrir el juego otra vez"));
         item(T("Reset to BASIC", "Reset a BASIC"));
@@ -329,8 +329,7 @@ static void go(int scr) {
         s_top[S_BLOCKS] = s_sel[S_BLOCKS] > VIS / 2 ? s_sel[S_BLOCKS] - VIS / 2 : 0;
     }
     if (scr == S_MACHINE) {
-        s_model = 0;
-        for (int i = 0; i < 4; i++) if (Config::arch == k_models[i]) s_model = i;
+        s_model = gw_model_index(gw_model());
     }
     build();
     int n = count();
@@ -358,7 +357,7 @@ static void close_menu(void) { s_open = false; }
 
 static void adjust(int dir) {
     int i = s_sel[s_scr];
-    if (s_scr == S_MACHINE && i == 0) s_model = (s_model + 4 + dir) % 4;
+    if (s_scr == S_MACHINE && i == 0) s_model = (s_model + gw_model_count + dir) % gw_model_count;
     if (s_scr == S_JOY) {
         if (i == 0) *H->joy = (*H->joy + N_JOY_OPT + dir) % N_JOY_OPT;
         if (i == 1) *H->key_a = (*H->key_a + 40 + dir) % 40;

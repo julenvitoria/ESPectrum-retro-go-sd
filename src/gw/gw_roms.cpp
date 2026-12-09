@@ -6,6 +6,7 @@
  *   /bios/zxspectrum/plus3-0.rom .. plus3-3.rom +2A   (or plus3.rom, 64 KB)
  *   /bios/zxspectrum/128p-0.rom, 128p-1.rom    Pentagon (or pentagon.rom)
  *   /bios/zxspectrum/trdos.rom                 TR-DOS (Pentagon's disk ROM)
+ *   /bios/zxspectrum/plus2-0.rom, plus2-1.rom  +2: a 128K with its own ROM (or plus2.rom)
  *
  * A set that is missing leaves pages of 0xFF and gw_rom_available() false.
  */
@@ -30,6 +31,7 @@ static const RomSet k_sets[GW_ROM_COUNT] = {
     { 4, "plus3.rom",    { "plus3-0.rom", "plus3-1.rom", "plus3-2.rom", "plus3-3.rom" } },
     { 2, "pentagon.rom", { "128p-0.rom", "128p-1.rom" } },
     { 1, "trdos.rom",    { "trdos.rom" } },
+    { 2, "plus2.rom",    { "plus2-0.rom", "plus2-1.rom" } },
 };
 
 static uint8_t *s_data[GW_ROM_COUNT];
