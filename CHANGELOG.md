@@ -14,6 +14,8 @@ tags match a section heading (CI uses that section as the release notes).
   game again, reset to BASIC), joystick and buttons, POKE. The game waits
   while it is open. The keyboard is in it (START on a Zelda unit opens it
   at once); joystick, buttons, tape and restart left Retro-Go's options.
+- Holding a direction of the D-pad repeats it in the menu and on the
+  on-screen keyboard, like a computer's keys.
 
 ### Changed
 

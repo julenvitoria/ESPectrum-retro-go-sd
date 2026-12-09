@@ -428,27 +428,38 @@ static void osd_open(void) {
     s_osd_dirty = true;
 }
 
-/* Menu keys with repeat: the first at once, then after 400 ms every 90 ms. */
-static uint32_t s_rep_at;
+/* The D-pad in the menu and on the keyboard repeats like a computer's
+ * keys: the press at once, then after 400 ms one every 90 ms. Returns the
+ * ODROID_INPUT_* directions that fire this frame, as bits. */
+static uint32_t s_rep_at[4];
+static unsigned dpad_fire(const odroid_gamepad_state_t &js) {
+    unsigned fire = 0;
+    uint32_t now = HAL_GetTick();
+    for (int d = ODROID_INPUT_UP; d <= ODROID_INPUT_LEFT; d++) {
+        if (PRESSED(js, d)) {
+            fire |= 1u << d;
+            s_rep_at[d] = now + 400;
+        } else if (js.values[d] && (int32_t)(now - s_rep_at[d]) >= 0) {
+            fire |= 1u << d;
+            s_rep_at[d] = now + 90;
+        }
+    }
+    return fire;
+}
+
 static void osd_input(const odroid_gamepad_state_t &js) {
-    static const int map[][2] = {
+    static const int dirs[][2] = {
         { ODROID_INPUT_UP, OSD_UP }, { ODROID_INPUT_DOWN, OSD_DOWN },
         { ODROID_INPUT_LEFT, OSD_LEFT }, { ODROID_INPUT_RIGHT, OSD_RIGHT },
-        { ODROID_INPUT_A, OSD_A }, { ODROID_INPUT_B, OSD_B },
     };
-    uint32_t now = HAL_GetTick();
-    for (auto &m : map) {
-        if (PRESSED(js, m[0])) {
-            gw_osd_key(m[1]);
+    unsigned fire = dpad_fire(js);
+    for (auto &d : dirs)
+        if ((fire & (1u << d[0])) && gw_osd_is_open()) {
+            gw_osd_key(d[1]);
             s_osd_dirty = true;
-            s_rep_at = now + 400;
-        } else if (js.values[m[0]] && m[0] <= ODROID_INPUT_RIGHT && (int32_t)(now - s_rep_at) >= 0) {
-            gw_osd_key(m[1]);
-            s_osd_dirty = true;
-            s_rep_at = now + 90;
         }
-        if (!gw_osd_is_open()) break;
-    }
+    if (PRESSED(js, ODROID_INPUT_A) && gw_osd_is_open()) { gw_osd_key(OSD_A); s_osd_dirty = true; }
+    if (PRESSED(js, ODROID_INPUT_B) && gw_osd_is_open()) { gw_osd_key(OSD_B); s_osd_dirty = true; }
 }
 
 static void input(const odroid_gamepad_state_t &js) {
@@ -475,10 +486,11 @@ static void input(const odroid_gamepad_state_t &js) {
         osd_input(js);
     } else if (s_kbd_open) {
         int row = s_kbd_sel / 10, col = s_kbd_sel % 10;
-        if (PRESSED(js, ODROID_INPUT_UP)) row = (row + 3) % 4;
-        if (PRESSED(js, ODROID_INPUT_DOWN)) row = (row + 1) % 4;
-        if (PRESSED(js, ODROID_INPUT_LEFT)) col = (col + 9) % 10;
-        if (PRESSED(js, ODROID_INPUT_RIGHT)) col = (col + 1) % 10;
+        unsigned fire = dpad_fire(js);
+        if (fire & (1u << ODROID_INPUT_UP)) row = (row + 3) % 4;
+        if (fire & (1u << ODROID_INPUT_DOWN)) row = (row + 1) % 4;
+        if (fire & (1u << ODROID_INPUT_LEFT)) col = (col + 9) % 10;
+        if (fire & (1u << ODROID_INPUT_RIGHT)) col = (col + 1) % 10;
         s_kbd_sel = row * 10 + col;
         if (PRESSED(js, ODROID_INPUT_A)) {
             if (s_kbd_sel == ZX_KEY_CAPS) s_caps_latched = !s_caps_latched;
