@@ -6,6 +6,22 @@ tags match a section heading (CI uses that section as the release notes).
 
 ## [Unreleased]
 
+### Added
+
+- +2 model: the grey +2, a 128K with its own ROMs (`plus2-0.rom`, `plus2-1.rom`, now in
+  the zip, as ESPectrum includes them) and start screen. `.z80` snapshots made on a +2
+  open on it.
+- +3 model with its disk drive: `.dsk` images (standard and extended) open on the +3 and
+  start by themselves (the core chooses *Loader*); *Disk (+3)* in the core's menu puts
+  another one in. The controller is Caprice32's uPD765A, reading a track at a time from
+  the card. The disk is write protected. Save states keep the disk and the controller,
+  even in the middle of a load.
+
+### Fixed
+
+- Save states on the +2A/+3 made while ROM 2 (+3DOS) was paged came back with ROM 3, and
+  the machine crashed (ESPectrum wrote only one bit of the ROM number).
+
 ## [v0.1.0] - 2026-12-09
 
 ### Added

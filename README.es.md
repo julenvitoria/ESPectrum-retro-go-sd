@@ -20,7 +20,7 @@ No incluye juegos, ni los incluirá: pon los tuyos.
 | Fichero | Qué es |
 |---|---|
 | `/cores/espectrum.bin` | El core |
-| `/bios/zxspectrum/*.rom` | Las ROM del Spectrum: 48K, 128K, +2A/+3, Pentagon y TR-DOS |
+| `/bios/zxspectrum/*.rom` | Las ROM del Spectrum: 48K, 128K, +2, +2A/+3, Pentagon y TR-DOS |
 
 Qué cambia en cada versión: [CHANGELOG.md](CHANGELOG.md).
 
@@ -32,7 +32,9 @@ Qué cambia en cada versión: [CHANGELOG.md](CHANGELOG.md).
 |---|:-:|---|
 | ZX Spectrum 48K | ✅ | |
 | ZX Spectrum 128K | ✅ | con el chip de sonido AY |
+| ZX Spectrum +2 | 🟡 | el gris: un 128K con su propia ROM y pantalla de inicio |
 | ZX Spectrum +2A | 🟡 | |
+| ZX Spectrum +3 | 🟡 | el +2A con su disquetera |
 | Pentagon 128 | ✅ | con la Beta Disk para TR-DOS |
 | Snapshots `.z80` | ✅ | se abren al momento, en el modelo con el que se hicieron |
 | Snapshots `.sna` | ✅ | los de 128K se abren en el Pentagon, como en ESPectrum (el formato no dice el modelo) |
@@ -41,7 +43,7 @@ Qué cambia en cada versión: [CHANGELOG.md](CHANGELOG.md).
 | Cintas `.tap` | ✅ | cargan al instante; ver *Cintas y discos* |
 | Cintas `.tzx` | ✅ | suenan como una cinta de verdad, aceleradas mientras cargan |
 | Discos TR-DOS `.trd`, `.scl` | ✅ | arrancan solos en el Pentagon |
-| Discos de +3 `.dsk` | ❌ | |
+| Discos de +3 `.dsk` | 🟡 | arrancan solos en el +3; solo lectura (el disco está protegido contra escritura) |
 
 Probados en la consola, entre otros: Manic Miner, Jet Set Willy, Dizzy, Myth: History in
 the Making, SWIV, Navy Moves, RoboCop, Double Dragon III, NARC, Light Force, la aventura de
@@ -67,11 +69,12 @@ Abre una sección:
 |---|---|
 | 48K | `48.rom` |
 | 128K | `128-0.rom` y `128-1.rom` (o `128.rom`, las dos en un fichero de 32 KB) |
-| +2A | `plus3-0.rom` … `plus3-3.rom` (o `plus3.rom`, 64 KB) |
+| +2 | `plus2-0.rom` y `plus2-1.rom` (o `plus2.rom`); sin ellas, las del 128K |
+| +2A y +3 | `plus3-0.rom` … `plus3-3.rom` (o `plus3.rom`, 64 KB) |
 | Pentagon 128 | `128p-0.rom` y `128p-1.rom` (o `pentagon.rom`) |
 | TR-DOS (Pentagon) | `trdos.rom` |
 
-Las de Amstrad (48K, 128K, +2A y las del Pentagon, que son las del 128K) se distribuyen con
+Las de Amstrad (48K, 128K, +2, +2A/+3 y las del Pentagon, que son las del 128K) se distribuyen con
 su [permiso](http://www.worldofspectrum.org/permits/amstrad-roms.txt) para usarlas con
 emuladores; la de TR-DOS es de Technology Research y va incluida igual que en ESPectrum.
 Ver `ROMS-COPYRIGHT.txt`.
@@ -125,9 +128,9 @@ valor o pasan página en una lista, GAME lo cierra.
 - **Cinta**: *Play / Stop* (y el bloque por el que va), *Rebobinar*, *Ir a un bloque* (los
   bloques de la cinta: programas, datos, pausas…), *Meter otra cinta* (los `.tap`/`.tzx` de
   la carpeta del juego, primero los de nombre más parecido: la cara B, la siguiente parte).
-- **Disco (TR-DOS)**: mete otro `.trd`/`.scl` de la carpeta en la unidad A, para juegos de
-  varios discos.
-- **Máquina**: el *Modelo*, *Abrir el juego otra vez* (las cintas, en ese modelo) y *Reset
+- **Disco (+3)** o **Disco (TR-DOS)**: mete otro disco de la carpeta en la unidad A (`.dsk`
+  en el +3, `.trd`/`.scl` en el Pentagon), para juegos de varios discos o caras.
+- **Máquina**: el *Modelo* (48K, 128K, +2, +2A, +3, Pentagon), *Abrir el juego otra vez* (las cintas, en ese modelo) y *Reset
   a BASIC* en ese modelo.
 - **Joystick y botones**: el tipo de joystick y la tecla que pulsan A y TIME (← → recorren
   las 40 teclas).
@@ -171,6 +174,9 @@ Estas tres son las mismas para todos los juegos.
 - Los **discos TR-DOS** se abren en un Pentagon con la Beta Disk, que arranca el disco
   solo (`RUN`, o `RUN "nombre"` con su primer programa en BASIC si el disco no tiene
   `boot`).
+- Los **discos de +3** (`.dsk`, normales o extendidos) se abren en un +3, y el core elige
+  *Loader* en su menú, que arranca el disco. El disco está protegido contra escritura: un
+  juego que guarda en disco lo avisa, y para guardar la partida están los save states.
 
 </details>
 
