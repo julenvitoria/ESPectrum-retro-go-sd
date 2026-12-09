@@ -691,6 +691,11 @@ void gw_zx_setup(const char *arch) {
 bool gw_load_file(const std::string &path, const char *tape_model) {
     std::string ext = FileUtils::getLCaseExt(path);
     if (ext == "tap" || ext == "tzx") {
+        /* "128" in the name (DD3-128.tap, NARC128.TAP): a 128K game, opened
+           on a 128K at once rather than after it has reset the 48K. */
+        size_t sl0 = path.find_last_of('/');
+        if (!strcmp(tape_model, "48K") && path.find("128", sl0 == std::string::npos ? 0 : sl0) != std::string::npos)
+            tape_model = "128K";
         if (Config::arch != tape_model) {
             Config::requestMachine(tape_model, "");
             ESPectrum::reset();

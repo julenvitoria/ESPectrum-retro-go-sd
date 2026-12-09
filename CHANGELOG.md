@@ -33,8 +33,8 @@ tags match a section heading (CI uses that section as the release notes).
   time, sped up while loading). A `.tap` whose game has a loader of its
   own starts playing when that loader waits for it (ESPectrum leaves that
   to the player's play key).
-- A tape opened on a 48K whose game resets it (it needs a 128K) opens again
-  on a 128K by itself.
+- A tape with "128" in its name opens on a 128K; one opened on a 48K whose
+  game resets it (it needs a 128K) opens again on a 128K by itself.
 - `.tzx` tapes stopped by a "stop the tape" block go on by themselves when
   a loader waits for the next part; a block with no pause before that stop
   keeps its last edge (ESPectrum dropped it, and the ROM gave "Tape

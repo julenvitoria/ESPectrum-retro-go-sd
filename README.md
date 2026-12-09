@@ -112,8 +112,8 @@ down choose, A goes in or does it, B goes back (or closes it at the top),
 ## Options (PAUSE/SET → Options)
 
 - **Model (tapes)**: the Spectrum `.tap` and `.tzx` files are opened on
-  (48K by default; a game that resets the 48K because it needs a 128K is
-  opened again on a 128K by itself). Snapshots choose their own.
+  (48K by default; a tape with "128" in its name, or whose game resets the
+  48K because it needs a 128K, is opened on a 128K by itself). Snapshots choose their own.
 - **Screen**: *With border* (the whole picture, 1:1) or *Stretched* (the
   256x192 screen without the border, 1.25 times bigger).
 - **Fast tape loading**: a `.tzx` runs as fast as the console can while the

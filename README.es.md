@@ -114,8 +114,8 @@ cierra.
 ## Opciones (PAUSE/SET → Opciones)
 
 - **Modelo (cintas)**: el Spectrum con el que se abren los `.tap` y `.tzx`
-  (48K por defecto; si el juego reinicia el 48K porque necesita un 128K, se
-  vuelve a abrir solo en un 128K). Los snapshots eligen el suyo.
+  (48K por defecto; una cinta con "128" en el nombre, o cuyo juego reinicia
+  el 48K porque necesita un 128K, se abre sola en un 128K). Los snapshots eligen el suyo.
 - **Pantalla**: *Con borde* (la imagen entera, 1:1) o *Ampliada* (la
   pantalla de 256x192 sin el borde, 1,25 veces más grande).
 - **Carga rápida de cintas**: un `.tzx` va todo lo rápido que puede la
