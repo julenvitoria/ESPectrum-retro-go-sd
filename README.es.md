@@ -35,7 +35,8 @@ Qué cambia en cada versión: [CHANGELOG.md](CHANGELOG.md).
 | ZX Spectrum +2A | 🟡 | |
 | Pentagon 128 | ✅ | con la Beta Disk para TR-DOS |
 | Snapshots `.z80` | ✅ | se abren al momento, en el modelo con el que se hicieron |
-| Snapshots `.sna`, `.sp` | 🟡 | igual |
+| Snapshots `.sna` | ✅ | los de 128K se abren en el Pentagon, como en ESPectrum (el formato no dice el modelo) |
+| Snapshots `.sp` | 🟡 | |
 | Snapshots `.szx` | ❌ | |
 | Cintas `.tap` | ✅ | cargan al instante; ver *Cintas y discos* |
 | Cintas `.tzx` | ✅ | suenan como una cinta de verdad, aceleradas mientras cargan |
