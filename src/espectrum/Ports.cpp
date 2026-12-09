@@ -380,6 +380,14 @@ IRAM_ATTR uint8_t Ports::input(uint16_t address) {
 
         }
 
+#ifdef GW_PORT
+        // +3 disk drive (gw_fdc.cpp): 0x2FFD status, 0x3FFD data
+        if (Z80Ops::is2a3 && gw_plus3) {
+            if ((address & 0xF002) == 0x2000) return gw_fdc_status();
+            if ((address & 0xF002) == 0x3000) return gw_fdc_read();
+        }
+#endif
+
         if (Z80Ops::is2a3) {
 
             // If we are on a +2A/+3 with memory paging disabled, or the port address
@@ -706,9 +714,18 @@ IRAM_ATTR void Ports::output(uint16_t address, uint8_t data) {
 
     // Spectrum +2A/+3: Check port 0x1FFD for extra memory paging commands and disk motor switch (motor switch is not implemented).
     // The port is partially decoded: Bits 1, 13, 14 and 15 must be reset and bit 12 set.
+#ifdef GW_PORT
+    // +3 disk drive: 0x3FFD, the controller's data register
+    } else if (Z80Ops::is2a3 && gw_plus3 && (address & 0xF002) == 0x3000) {
+        gw_fdc_write(data);
+#endif
     } else if ((Z80Ops::is2a3) && ((address & 0xF002) == 0x1000)/* && (!MemESP::pagingLock)*/) {
 
         // printf("+2A/+3 0x1FFD OUT\n");
+
+#ifdef GW_PORT
+        if (gw_plus3) gw_fdc_motor(bitRead(data, 3));  // the +3's disk motor
+#endif
 
         if (!MemESP::pagingLock) {
 

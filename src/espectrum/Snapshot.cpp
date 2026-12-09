@@ -915,7 +915,12 @@ bool FileESP::save(string esp_file, bool blockMode) {
         // write memESP bank control port
         uint8_t tmp_port = MemESP::bankLatch;
         bitWrite(tmp_port, 3, MemESP::videoLatch);
+#ifdef GW_PORT
+        // +2A/+3: romLatch holds 0x1FFD's bit 2 too (ROM 2, +3DOS, saved as ROM 3)
+        bitWrite(tmp_port, 4, MemESP::romLatch & 1);
+#else
         bitWrite(tmp_port, 4, MemESP::romLatch);
+#endif
         bitWrite(tmp_port, 5, MemESP::pagingLock);
         writeByteFile(tmp_port, file);
         // printf("7FFD: %u\n",(unsigned int)tmp_port);
@@ -1048,7 +1053,12 @@ bool FileSNA::save(string sna_file, bool blockMode) {
         // write memESP bank control port
         uint8_t tmp_port = MemESP::bankLatch;
         bitWrite(tmp_port, 3, MemESP::videoLatch);
+#ifdef GW_PORT
+        // +2A/+3: romLatch holds 0x1FFD's bit 2 too (ROM 2, +3DOS, saved as ROM 3)
+        bitWrite(tmp_port, 4, MemESP::romLatch & 1);
+#else
         bitWrite(tmp_port, 4, MemESP::romLatch);
+#endif
         bitWrite(tmp_port, 5, MemESP::pagingLock);
         writeByteFile(tmp_port, file);
         // printf("7FFD: %u\n",(unsigned int)tmp_port);

@@ -161,7 +161,7 @@ static void kbd_draw(uint8_t *fb) {
 
 /* Retro-Go's setting "zx_model" keeps a model by its place here: only add at
  * the end (v0.1.0 had the first four). The menu shows gw_models' order. */
-static const char *const k_model_ids[] = { "48K", "128K", "+2A", "Pentagon", "+2" };
+static const char *const k_model_ids[] = { "48K", "128K", "+2A", "Pentagon", "+2", "+3" };
 #define N_MODEL_IDS (int)(sizeof(k_model_ids) / sizeof(k_model_ids[0]))
 #define N_MODELS gw_model_count
 #define k_models gw_models

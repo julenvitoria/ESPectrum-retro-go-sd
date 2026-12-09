@@ -262,7 +262,7 @@ static void build(void) {
         snprintf(s_title, sizeof(s_title), "ESPectrum - %s", gw_model());
         item(T("Keyboard", "Teclado"));
         item(T("Tape", "Cinta"));
-        item(T("Disk (TR-DOS)", "Disco (TR-DOS)"));
+        item(gw_plus3 ? T("Disk (+3)", "Disco (+3)") : T("Disk (TR-DOS)", "Disco (TR-DOS)"));
         item(T("Machine", "Maquina"));
         item(T("Joystick and buttons", "Joystick y botones"));
         item("POKE");
@@ -323,7 +323,7 @@ static void go(int scr) {
     s_scr = scr;
     s_edit = -1;
     if (scr == S_TAPES) scan_files("tap", "tzx");
-    if (scr == S_DISKS) scan_files("trd", "scl");
+    if (scr == S_DISKS) { if (gw_plus3) scan_files("dsk", "dsk"); else scan_files("trd", "scl"); }
     if (scr == S_BLOCKS && have_tape()) {
         s_sel[S_BLOCKS] = Tape::tapeCurBlock < Tape::tapeNumBlocks ? Tape::tapeCurBlock : 0;
         s_top[S_BLOCKS] = s_sel[S_BLOCKS] > VIS / 2 ? s_sel[S_BLOCKS] - VIS / 2 : 0;

@@ -29,6 +29,7 @@ src/gw/gw_video.cpp \
 src/gw/gw_roms.cpp \
 src/gw/gw_zx.cpp \
 src/gw/gw_osd.cpp \
+src/gw/gw_fdc.cpp \
 src/gw/gw_string.cpp
 
 CORE_C_INCLUDES := -Isrc/compat -Isrc/espectrum -Isrc/gw
@@ -141,7 +142,7 @@ pack: $(TARGET_BIN) $(PAD_LOGO) $(HEADER_LOGO)
 	$(V)python3 $(PACK_CORE) \
 		--elf $(TARGET_ELF) --bin $(TARGET_BIN) \
 		--system-name "ZX Spectrum" --dirname zxspectrum \
-		--extensions "z80 sna sp tap tzx trd scl" \
+		--extensions "z80 sna sp tap tzx trd scl dsk" \
 		--core-name "ESPectrum" \
 		--version "$(CORE_VERSION)" \
 		--pad-logo $(PAD_LOGO) \

@@ -113,8 +113,11 @@ void Config::save(string) {}
 void Config::setJoyMap(uint8_t, uint8_t) {}
 
 /* ROM pointers from gw_roms.cpp (SD card or built in). */
+bool gw_plus3;      /* a +3: the +2A with its disk drive (gw_fdc.cpp) */
+
 void Config::requestMachine(string newArch, string newRomSet) {
     arch = newArch;
+    gw_plus3 = false;
     /* Without its ROMs, +2A runs as a 128K. */
     if (arch == "+2A" && !gw_rom_available(GW_ROM_PLUS2A)) arch = "128K";
     port254default = 0xff;
@@ -134,7 +137,10 @@ void Config::requestMachine(string newArch, string newRomSet) {
         MemESP::rom[0] = (uint8_t *) gw_rom(set, 0);
         MemESP::rom[1] = (uint8_t *) gw_rom(set, 1);
     } else if (arch == "+2A") {
-        romSet = romSet2A = "+2A";
+        /* ESPectrum runs the +3 as a +2A (the same machine and ROMs, less
+           the disk drive); here romSet "+3" turns the drive on. */
+        gw_plus3 = newRomSet == "+3";
+        romSet = romSet2A = gw_plus3 ? "+3" : "+2A";
         for (int i = 0; i < 4; i++)
             MemESP::rom[i] = (uint8_t *) gw_rom(GW_ROM_PLUS2A, i);
     } else if (arch == "Pentagon") {
@@ -315,6 +321,7 @@ void ESPectrum::reset() {
 
     if (Config::DiskCtrl != 0 || Z80Ops::isPentagon)
         rvmWD1793Reset(&fdd);
+    gw_fdc_reset();
 
     Tape::tapeStatus = TAPE_STOPPED;
     Tape::tapePhase = TAPE_PHASE_STOPPED;
@@ -677,7 +684,7 @@ void gw_run_frame(void) {
 
 /* The models offered: ESPectrum's machines, plus "+2", which ESPectrum
  * calls a 128K with the "+2" ROM set. */
-const char *const gw_models[] = { "48K", "128K", "+2", "+2A", "Pentagon" };
+const char *const gw_models[] = { "48K", "128K", "+2", "+2A", "+3", "Pentagon" };
 const int gw_model_count = sizeof(gw_models) / sizeof(gw_models[0]);
 
 int gw_model_index(const char *model) {
@@ -688,11 +695,13 @@ int gw_model_index(const char *model) {
 
 const char *gw_model(void) {
     if (Config::arch == "128K" && Config::romSet == "+2") return "+2";
+    if (Config::arch == "+2A" && gw_plus3) return "+3";
     return Config::arch.c_str();
 }
 
 void gw_request_model(const char *model) {
     if (!strcmp(model, "+2")) Config::requestMachine("128K", "+2");
+    else if (!strcmp(model, "+3")) Config::requestMachine("+2A", "+3");
     else Config::requestMachine(model, "");
 }
 
@@ -741,6 +750,21 @@ bool gw_load_file(const std::string &path, const char *tape_model) {
         return true;
     }
     s_disk_path.clear();
+    gw_fdc_eject();
+    if (ext == "dsk") {
+        /* A +3 disk: the +3, and ENTER on its menu's first line, Loader,
+           which boots the disk. */
+        if (!gw_rom_available(GW_ROM_PLUS2A))
+            return false;
+        gw_request_model("+3");
+        ESPectrum::reset();
+        if (!gw_fdc_insert(path.c_str()))
+            return false;
+        s_disk_path = path;
+        static const AutoStep loader[] = { { -1, -1, 120, false }, { ZX_KEY_ENTER, -1, 3, false } };
+        autotype(loader, 2);
+        return true;
+    }
     if (ext == "trd" || ext == "scl") {
         /* A TR-DOS disk: Pentagon with the Beta Disk, reset into TR-DOS and
            RUN + ENTER (trdos_autorun). */
@@ -781,9 +805,12 @@ bool gw_insert_tape(const std::string &path) {
     return true;
 }
 
-/* Another disk in drive A (TR-DOS, the machine is not reset), or none. */
+/* Another disk in drive A (the +3's or TR-DOS's, the machine is not reset). */
 bool gw_insert_disk(const std::string &path) {
-    if (!rvmWD1793InsertDisk(&ESPectrum::fdd, 0, path))
+    if (FileUtils::getLCaseExt(path) == "dsk") {
+        if (!gw_fdc_insert(path.c_str()))
+            return false;
+    } else if (!rvmWD1793InsertDisk(&ESPectrum::fdd, 0, path))
         return false;
     s_disk_path = path;
     return true;
@@ -826,8 +853,10 @@ struct GwTapeState {
     char     name[96];
 };
 
-#define GW_DISK_MAGIC 0x314b4447u   /* "GDK1" */
-struct GwDiskState { uint32_t magic; uint16_t size; char path[200]; };
+#define GW_DISK_MAGIC_V1 0x314b4447u   /* "GDK1": v0.1.0, a TR-DOS disk */
+#define GW_DISK_MAGIC    0x324b4447u   /* "GDK2": + the +3's controller */
+struct GwDiskStateV1 { uint32_t magic; uint16_t size; char path[200]; };
+struct GwDiskState { uint32_t magic; uint16_t size; char path[200]; uint8_t fdc[GW_FDC_STATE_SIZE]; };
 
 int gw_tape_write(FILE *f);
 
@@ -839,6 +868,7 @@ int gw_esp_extra_write(FILE *f) {
         d.magic = GW_DISK_MAGIC;
         d.size = sizeof(d);
         snprintf(d.path, sizeof(d.path), "%s", s_disk_path.c_str());
+        gw_fdc_save(d.fdc);
         if (fwrite(&d, 1, sizeof(d), f) == sizeof(d))
             n += sizeof(d);
     }
@@ -912,12 +942,18 @@ void gw_esp_extra_restore(const std::string &esp_path) {
     bool ok = fseek(f, 75, SEEK_SET) == 0 && fread(&t, 1, sizeof(t), f) == sizeof(t)
               && t.magic == GW_TAPE_MAGIC && t.size == sizeof(t);
     GwDiskState d;
-    if (fseek(f, ok ? 75 + (long)sizeof(t) : 75, SEEK_SET) == 0 && fread(&d, 1, sizeof(d), f) == sizeof(d)
-        && d.magic == GW_DISK_MAGIC && d.size == sizeof(d)) {
+    memset(&d, 0, sizeof(d));
+    s_disk_path.clear();
+    gw_fdc_eject();
+    if (fseek(f, ok ? 75 + (long)sizeof(t) : 75, SEEK_SET) == 0 && fread(&d, 1, sizeof(d), f) >= sizeof(GwDiskStateV1)
+        && ((d.magic == GW_DISK_MAGIC && d.size == sizeof(d))
+            || (d.magic == GW_DISK_MAGIC_V1 && d.size == sizeof(GwDiskStateV1)))) {
         d.path[sizeof(d.path) - 1] = 0;
-        bool in = rvmWD1793InsertDisk(&ESPectrum::fdd, 0, d.path);
-        s_disk_path = in ? d.path : "";
+        bool in = gw_insert_disk(d.path);
+        if (in && d.magic == GW_DISK_MAGIC && FileUtils::getLCaseExt(d.path) == "dsk")
+            gw_fdc_restore(d.fdc);
         printf("zx: disk %s back in drive A%s\n", d.path, in ? "" : " (could not open it)");
+
     }
     fclose(f);
     if (!ok)

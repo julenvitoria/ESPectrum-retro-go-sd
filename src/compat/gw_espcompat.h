@@ -52,6 +52,8 @@ void gw_frame_hook(void);
  * ROM's LOAD trap tells us when the ROM loader takes over again. */
 extern unsigned gw_ear_polls, gw_ear_polls_rom;
 void gw_tape_trap(void);
+extern bool gw_plus3;               /* the model is a +3: its disk drive is there */
+#include "../gw/gw_fdc.h"
 
 /* Extra state in the ESP snapshot's reserved header (src/gw/gw_esp.cpp):
  * writes at most 949 bytes at the file position, returns how many. */
