@@ -160,7 +160,7 @@ static void game_cfg_save(void);
 
 static int s_model;          /* for tapes; snapshots say their own */
 static int s_joy;
-static int s_key_b = ZX_KEY_ENTER;      /* B, per game */
+static int s_key_a = ZX_KEY_ENTER;      /* A (B fires), per game */
 static int s_key_time = ZX_KEY_SPACE;   /* TIME, per game */
 static int s_zoom;           /* 0: with the border, 1: picture stretched */
 static char s_zoom_value[16];
@@ -223,7 +223,7 @@ static void game_cfg_load(void) {
         int v;
         if (sscanf(line, "%7s %d", k, &v) != 2) continue;
         if (!strcmp(k, "joy") && v >= 0 && v < N_JOY_OPT) s_joy = v;
-        else if (!strcmp(k, "b") && v >= 0 && v < 40) s_key_b = v;
+        else if ((!strcmp(k, "a") || !strcmp(k, "b")) && v >= 0 && v < 40) s_key_a = v;   /* "b": v0.0.2 */
         else if (!strcmp(k, "time") && v >= 0 && v < 40) s_key_time = v;
     }
     fclose(f);
@@ -235,7 +235,7 @@ static void game_cfg_save(void) {
     FILE *f = fopen(game_cfg_path().c_str(), "w");
     if (!f)
         return;
-    fprintf(f, "joy %d\nb %d\ntime %d\n", s_joy, s_key_b, s_key_time);
+    fprintf(f, "joy %d\na %d\ntime %d\n", s_joy, s_key_a, s_key_time);
     fclose(f);
 }
 
@@ -417,7 +417,7 @@ static void osd_open(void) {
     s_osd_host.spanish = !strcmp(gw_i18n(i18n_yes), "Si");
     s_osd_host.game_path = s_path.c_str();
     s_osd_host.joy = &s_joy;
-    s_osd_host.key_b = &s_key_b;
+    s_osd_host.key_a = &s_key_a;
     s_osd_host.key_time = &s_key_time;
     s_osd_host.settings_changed = &osd_settings_changed;
     s_osd_host.open_keyboard = &osd_open_keyboard;
@@ -518,8 +518,8 @@ static void input(const odroid_gamepad_state_t &js) {
     } else {
         joystick_keys(js.values[ODROID_INPUT_UP], js.values[ODROID_INPUT_DOWN],
                       js.values[ODROID_INPUT_LEFT], js.values[ODROID_INPUT_RIGHT],
-                      js.values[ODROID_INPUT_A]);
-        if (js.values[ODROID_INPUT_B]) key_down(s_key_b);
+                      js.values[ODROID_INPUT_B]);       /* B fires, as on an arcade */
+        if (js.values[ODROID_INPUT_A]) key_down(s_key_a);
         if (js.values[ODROID_INPUT_SELECT]) key_down(s_key_time);
     }
     s_prev = js;

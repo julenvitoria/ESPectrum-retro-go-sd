@@ -136,7 +136,7 @@ static std::string screen_text(const char *root) {
 }
 
 /* The core's menu on the PC: the settings live here. */
-static int h_joy, h_key_b = ZX_KEY_ENTER, h_key_time = ZX_KEY_SPACE;
+static int h_joy, h_key_a = ZX_KEY_ENTER, h_key_time = ZX_KEY_SPACE;
 static std::string h_game, h_model = "48K";
 static void h_scan(const char *dir, void (*cb)(const char *, void *), void *ctx) {
     DIR *d = opendir(dir);
@@ -150,7 +150,7 @@ static void h_restart(const char *model) {
     fprintf(stderr, "[zx] menu: open again on %s: %d\n", model, gw_load_file(h_game, model));
 }
 static void h_keyboard(void) { fprintf(stderr, "[zx] menu: keyboard\n"); }
-static void h_changed(void) { fprintf(stderr, "[zx] menu: joy %d b %d time %d\n", h_joy, h_key_b, h_key_time); }
+static void h_changed(void) { fprintf(stderr, "[zx] menu: joy %d a %d time %d\n", h_joy, h_key_a, h_key_time); }
 static GwOsdHost h_osd;
 
 static void write_ppm(const char *path) {
@@ -211,7 +211,7 @@ int main(int argc, char **argv) {
     gw_sd_root = root;
     if (game) h_game = game;
     h_osd.game_path = h_game.c_str();
-    h_osd.joy = &h_joy; h_osd.key_b = &h_key_b; h_osd.key_time = &h_key_time;
+    h_osd.joy = &h_joy; h_osd.key_a = &h_key_a; h_osd.key_time = &h_key_time;
     h_osd.settings_changed = &h_changed; h_osd.open_keyboard = &h_keyboard;
     h_osd.restart = &h_restart; h_osd.scan_dir = &h_scan;
     struct OsdKey { int frame, key; };

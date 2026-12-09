@@ -305,7 +305,7 @@ static void build(void) {
     case S_JOY:
         snprintf(s_title, sizeof(s_title), "%s", T("Joystick and buttons", "Joystick y botones"));
         item("Joystick", joy_name(*H->joy), true);
-        item(T("B button", "Boton B"), zx_keys[*H->key_b].label, true);
+        item(T("A button", "Boton A"), zx_keys[*H->key_a].label, true);
         item(T("TIME button", "Boton TIME"), zx_keys[*H->key_time].label, true);
         break;
     case S_POKE:
@@ -361,7 +361,7 @@ static void adjust(int dir) {
     if (s_scr == S_MACHINE && i == 0) s_model = (s_model + 4 + dir) % 4;
     if (s_scr == S_JOY) {
         if (i == 0) *H->joy = (*H->joy + N_JOY_OPT + dir) % N_JOY_OPT;
-        if (i == 1) *H->key_b = (*H->key_b + 40 + dir) % 40;
+        if (i == 1) *H->key_a = (*H->key_a + 40 + dir) % 40;
         if (i == 2) *H->key_time = (*H->key_time + 40 + dir) % 40;
         if (H->settings_changed) H->settings_changed();
     }

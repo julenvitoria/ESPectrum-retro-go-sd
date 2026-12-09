@@ -68,7 +68,7 @@ TR-DOS's is Technology Research's, included as ESPectrum includes it. See
 | `/bios/zxspectrum/` | The Spectrum ROMs |
 | `/roms/zxspectrum/` | Your games (subfolders are fine) |
 | `/data/zxspectrum/` | Save states, kept there by the firmware (`<game>-N.sav`) |
-| `/data/zxspectrum/cfg/` | Each game's settings: joystick, B and TIME keys (`<game>.cfg`) |
+| `/data/zxspectrum/cfg/` | Each game's settings: joystick, A and TIME keys (`<game>.cfg`) |
 | `/cache/espectrum/` | The tape's index while one is loaded; can be deleted |
 
 ## Controls
@@ -76,8 +76,8 @@ TR-DOS's is Technology Research's, included as ESPectrum includes it. See
 | Button | In the game | With the keyboard open |
 | ------ | ----------- | ---------------------- |
 | D-pad | Joystick (type in the menu) | Move over the keys |
-| A | Fire | DELETE (held: it repeats) |
-| B | ENTER (any key: see the menu) | Press the key chosen (held while B is held) |
+| B | Fire | Press the key chosen (held while B is held) |
+| A | ENTER (any key: see the menu) | DELETE (held: it repeats) |
 | TIME | SPACE (any key: see the menu) | — |
 | GAME | Open the core's menu (below) | Close the keyboard (START too) |
 | PAUSE/SET | Retro-Go menu | Retro-Go menu |
@@ -105,7 +105,7 @@ direction repeats it, here and on the keyboard.
 - **Machine**: the *Model*, *Open the game again* (tapes on that model)
   and *Reset to BASIC* on that model.
 - **Joystick and buttons**: Kempston, Sinclair (6 7 8 9, fire 0), Cursor
-  (5 6 7 8, fire 0) or QAOP with Space to fire; the keys B and TIME press
+  (5 6 7 8, fire 0) or QAOP with Space to fire; the keys A and TIME press
   (← → go through the 40 keys).
 - **POKE**: an address and a value (B on one of them: ← → choose a digit,
   ↑ ↓ change it), then *Do the POKE*: infinite lives and the like.
@@ -120,7 +120,7 @@ direction repeats it, here and on the keyboard.
 - **Fast tape loading**: a `.tzx` runs as fast as the console can while the
   tape plays (Yes by default).
 
-The joystick type and the B and TIME keys are kept for each game (in
+The joystick type and the A and TIME keys are kept for each game (in
 `/data/zxspectrum/cfg/<game>.cfg`); the joystick type chosen last is also
 the one a new game starts with. The model, the screen and fast loading are the
 same for every game.

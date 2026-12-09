@@ -69,7 +69,7 @@ TR-DOS es de Technology Research y va incluida igual que en ESPectrum. Ver
 | `/bios/zxspectrum/` | Las ROM del Spectrum |
 | `/roms/zxspectrum/` | Tus juegos (pueden ir en subcarpetas) |
 | `/data/zxspectrum/` | Los save states, que guarda ahí el firmware (`<juego>-N.sav`) |
-| `/data/zxspectrum/cfg/` | Los ajustes de cada juego: joystick y teclas de B y TIME (`<juego>.cfg`) |
+| `/data/zxspectrum/cfg/` | Los ajustes de cada juego: joystick y teclas de A y TIME (`<juego>.cfg`) |
 | `/cache/espectrum/` | El índice de la cinta que esté cargada; se puede borrar |
 
 ## Controles
@@ -77,8 +77,8 @@ TR-DOS es de Technology Research y va incluida igual que en ESPectrum. Ver
 | Botón | En el juego | Con el teclado abierto |
 | ----- | ----------- | ---------------------- |
 | Cruceta | Joystick (el tipo, en el menú) | Moverse por las teclas |
-| A | Disparo | BORRAR (mantenido, repite) |
-| B | ENTER (cualquier tecla: ver el menú) | Pulsar la tecla elegida (se mantiene mientras sujetas B) |
+| B | Disparo | Pulsar la tecla elegida (se mantiene mientras sujetas B) |
+| A | ENTER (cualquier tecla: ver el menú) | BORRAR (mantenido, repite) |
 | TIME | ESPACIO (cualquier tecla: ver el menú) | — |
 | GAME | Abrir el menú del core (abajo) | Cerrar el teclado (START también) |
 | PAUSE/SET | Menú de Retro-Go | Menú de Retro-Go |
@@ -107,7 +107,7 @@ cierra. Mantener una dirección la repite, aquí y en el teclado.
   modelo) y *Reset a BASIC* en ese modelo.
 - **Joystick y botones**: Kempston, Sinclair (6 7 8 9, disparo 0), Cursor
   (5 6 7 8, disparo 0) o QAOP con Espacio para disparar; la tecla que pulsan
-  B y TIME (← → recorren las 40 teclas).
+  A y TIME (← → recorren las 40 teclas).
 - **POKE**: una dirección y un valor (B sobre uno de ellos: ← → eligen la
   cifra, ↑ ↓ la cambian) y *Hacer el POKE*: vidas infinitas y similares.
 
@@ -121,7 +121,7 @@ cierra. Mantener una dirección la repite, aquí y en el teclado.
 - **Carga rápida de cintas**: un `.tzx` va todo lo rápido que puede la
   consola mientras suena la cinta (Sí por defecto).
 
-El tipo de joystick y las teclas de B y TIME se guardan para cada juego (en
+El tipo de joystick y las teclas de A y TIME se guardan para cada juego (en
 `/data/zxspectrum/cfg/<juego>.cfg`); el último joystick elegido es también el
 que usa un juego nuevo. El modelo, la pantalla y la carga rápida son
 los mismos para todos los juegos.

@@ -21,6 +21,9 @@ tags match a section heading (CI uses that section as the release notes).
 
 ### Changed
 
+- In the game B is the joystick's fire and A the key chosen (ENTER unless
+  changed), as on an arcade: the first button is the fire. The menu item is
+  now "A button"; a `.cfg` saved by v0.0.2 keeps its key.
 - The per-game settings go to `/data/zxspectrum/cfg/` and the tape's index to
   `/cache/espectrum/`, the firmware's folders for them, instead of a
   `/retro-go/` folder the firmware does not use (settings left in

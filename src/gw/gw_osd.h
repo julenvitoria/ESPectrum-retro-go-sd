@@ -9,7 +9,7 @@ struct GwOsdHost {
     bool spanish;
     const char *game_path;             /* the open game */
     int *joy;                          /* JOY_OPT_* */
-    int *key_b, *key_time;             /* zx_keys indices */
+    int *key_a, *key_time;             /* zx_keys indices */
     void (*settings_changed)(void);    /* joy / keys: save the game's .cfg */
     void (*open_keyboard)(void);
     void (*restart)(const char *model);/* open the game again (tapes on `model`) */
