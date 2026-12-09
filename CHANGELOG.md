@@ -20,7 +20,7 @@ tags match a section heading (CI uses that section as the release notes).
 ### Fixed
 
 - Save states on the +2A/+3 made while ROM 2 (+3DOS) was paged came back with ROM 3, and
-  the machine crashed (ESPectrum wrote only one bit of the ROM number).
+  the machine crashed (ESPectrum's snapshot kept the ROM number in a single bit).
 
 ## [v0.1.0] - 2026-12-09
 
