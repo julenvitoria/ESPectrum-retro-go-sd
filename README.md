@@ -175,7 +175,9 @@ These three are the same for every game.
 - **TR-DOS disks** open on a Pentagon with the Beta Disk, which starts the disk by itself
   (`RUN`, or `RUN "name"` with its first BASIC program when the disk has no `boot`).
 - **+3 disks** (`.dsk`, standard or extended) open on a +3, and the core chooses *Loader* on
-  its menu, which starts the disk. The disk is write protected: a game that saves to disk
+  its menu, which starts the disk (its boot sector or its `DISK` program). A disk Loader
+  cannot start (utilities, data) opens in +3 BASIC with `CAT`, the list of its files: load
+  one with `LOAD "name"` from the keyboard. The disk is write protected: a game that saves to disk
   says so, and save states are the way to keep a game.
 
 </details>

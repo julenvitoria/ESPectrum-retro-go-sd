@@ -753,7 +753,8 @@ bool gw_load_file(const std::string &path, const char *tape_model) {
     gw_fdc_eject();
     if (ext == "dsk") {
         /* A +3 disk: the +3, and ENTER on its menu's first line, Loader,
-           which boots the disk. */
+           which boots the disk. A disk without "DISK" (Loader would ask for
+           a tape): +3 BASIC on the second line, and CAT, which lists it. */
         if (!gw_rom_available(GW_ROM_PLUS2A))
             return false;
         gw_request_model("+3");
@@ -761,8 +762,24 @@ bool gw_load_file(const std::string &path, const char *tape_model) {
         if (!gw_fdc_insert(path.c_str()))
             return false;
         s_disk_path = path;
-        static const AutoStep loader[] = { { -1, -1, 120, false }, { ZX_KEY_ENTER, -1, 3, false } };
-        autotype(loader, 2);
+        if (gw_dsk_has_boot(path.c_str())) {
+            static const AutoStep loader[] = { { -1, -1, 120, false }, { ZX_KEY_ENTER, -1, 3, false } };
+            autotype(loader, 2);
+        } else {
+            int c = zx_key_find("C"), a = zx_key_find("A"), t = zx_key_find("T"), six = zx_key_find("6");
+            const AutoStep cat[] = {
+                { -1, -1, 200, false },                                         /* the menu is up */
+                { (int8_t)six, ZX_KEY_CAPS, 3, false }, { -1, -1, 25, false },  /* down: +3 BASIC */
+                { ZX_KEY_ENTER, -1, 3, false },
+                { -1, -1, 50, false },                                          /* the editor is up */
+                { (int8_t)c, -1, 3, false }, { -1, -1, 6, false },
+                { (int8_t)a, -1, 3, false }, { -1, -1, 6, false },
+                { (int8_t)t, -1, 3, false }, { -1, -1, 6, false },
+                { ZX_KEY_ENTER, -1, 3, false },
+            };
+            autotype(cat, sizeof(cat) / sizeof(cat[0]));
+            printf("zx: no DISK on the disk, CAT\n");
+        }
         return true;
     }
     if (ext == "trd" || ext == "scl") {

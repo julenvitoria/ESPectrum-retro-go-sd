@@ -738,6 +738,53 @@ void gw_fdc_eject(void) {
 
 const char *gw_fdc_path(void) { return s_a.tracks ? s_a.path : ""; }
 
+/* Whether Loader starts a disk: a boot sector (sector 1 of track 0 whose
+ * bytes add up to 3 modulo 256, run before anything else) or the file
+ * "DISK". The directory is
+ * on the first track after the reserved ones (sector 1's disk spec; a disk
+ * without one is the +3 format, one reserved track), in the track's first
+ * four sectors: 32-byte entries, name and type with the top bits as flags. */
+bool gw_dsk_has_boot(const char *path) {
+    static Drive d;
+    bool found = false;
+    if (!open_image(&d, path))
+        return false;
+    s_a.loaded_track = -1;                       /* the track buffer is shared */
+    load_track(&d, 0, 0);
+    unsigned reserved = 1;
+    for (unsigned i = 0; i < d.track.sectors; i++)
+        if (d.track.sector[i].CHRN[2] == 1 && d.track.sector[i].size >= 16) {
+            const uint8_t *spec = d.track.sector[i].data;
+            if (spec[0] == 0 || spec[0] == 3)
+                reserved = spec[5];
+            if (d.track.sector[i].size >= 512) {
+                unsigned sum = 0;
+                for (int k = 0; k < 512; k++) sum += spec[k];
+                if ((sum & 0xff) == 3)
+                    found = true;               /* a boot sector */
+            }
+        }
+    load_track(&d, reserved, 0);
+    unsigned first = 0xff;
+    for (unsigned i = 0; i < d.track.sectors; i++)
+        if (d.track.sector[i].CHRN[2] < first) first = d.track.sector[i].CHRN[2];
+    for (unsigned r = first; r < first + 4 && !found; r++)
+        for (unsigned i = 0; i < d.track.sectors; i++) {
+            Sector &s = d.track.sector[i];
+            if (s.CHRN[2] != r || s.size < 512) continue;
+            for (unsigned e = 0; e < 512; e += 32) {
+                const uint8_t *en = s.data + e;
+                char name[11];
+                for (int k = 0; k < 11; k++) name[k] = en[1 + k] & 0x7f;
+                if (en[0] < 16 && en[12] == 0 && !memcmp(name, "DISK       ", 11))
+                    found = true;
+            }
+        }
+    eject(&d);
+    s_a.loaded_track = -1;
+    return found;
+}
+
 /* The controller in the middle of a command (save states): its registers,
  * where the head is and how far into the sector it was. */
 struct FdcState {

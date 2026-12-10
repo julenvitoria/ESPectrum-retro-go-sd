@@ -12,7 +12,8 @@ tags match a section heading (CI uses that section as the release notes).
   the zip, as ESPectrum includes them) and start screen. `.z80` snapshots made on a +2
   open on it.
 - +3 model with its disk drive: `.dsk` images (standard and extended) open on the +3 and
-  start by themselves (the core chooses *Loader*); *Disk (+3)* in the core's menu puts
+  start by themselves (the core chooses *Loader*; a disk without a boot sector or a
+  `DISK` program opens in +3 BASIC with `CAT`); *Disk (+3)* in the core's menu puts
   another one in. The controller is Caprice32's uPD765A, reading a track at a time from
   the card. The disk is write protected. Save states keep the disk and the controller,
   even in the middle of a load.

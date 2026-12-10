@@ -175,7 +175,9 @@ Estas tres son las mismas para todos los juegos.
   solo (`RUN`, o `RUN "nombre"` con su primer programa en BASIC si el disco no tiene
   `boot`).
 - Los **discos de +3** (`.dsk`, normales o extendidos) se abren en un +3, y el core elige
-  *Loader* en su menú, que arranca el disco. El disco está protegido contra escritura: un
+  *Loader* en su menú, que arranca el disco (su sector de arranque o su programa `DISK`). Un
+  disco que Loader no puede arrancar (utilidades, datos) se abre en +3 BASIC con `CAT`, la
+  lista de sus ficheros: carga uno con `LOAD "nombre"` desde el teclado. El disco está protegido contra escritura: un
   juego que guarda en disco lo avisa, y para guardar la partida están los save states.
 
 </details>
