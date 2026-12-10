@@ -18,6 +18,11 @@ tags match a section heading (CI uses that section as the release notes).
   the card. The disk is write protected. Save states keep the disk and the controller,
   even in the middle of a load.
 
+### Changed
+
+- The game list no longer shows `.sp` snapshots, to make room for `.dsk`: the
+  launcher keeps 29 characters of extensions (`pack_core.py` allows 31).
+
 ### Fixed
 
 - Save states on the +2A/+3 made while ROM 2 (+3DOS) was paged came back with ROM 3, and

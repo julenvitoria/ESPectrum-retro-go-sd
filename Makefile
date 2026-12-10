@@ -137,12 +137,15 @@ CORE_VERSION ?= $(shell git describe --tags --dirty 2>/dev/null || echo NOTAG)
 
 ifeq ($(PROJECT_KIND),core)
 
+# The launcher keeps the extensions as " <list> " in 32 bytes: 29 characters
+# at most, not pack_core.py's 31 (with "sp" too, "dsk" was cut off). .sp
+# snapshots still open; the game list just does not show them.
 pack: $(TARGET_BIN) $(PAD_LOGO) $(HEADER_LOGO)
 	$(V)$(ECHO) [ PACK CORE ] $(PACKED_BIN) version=$(CORE_VERSION)
 	$(V)python3 $(PACK_CORE) \
 		--elf $(TARGET_ELF) --bin $(TARGET_BIN) \
 		--system-name "ZX Spectrum" --dirname zxspectrum \
-		--extensions "z80 sna sp tap tzx trd scl dsk" \
+		--extensions "z80 sna tap tzx trd scl dsk" \
 		--core-name "ESPectrum" \
 		--version "$(CORE_VERSION)" \
 		--pad-logo $(PAD_LOGO) \

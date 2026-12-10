@@ -38,7 +38,7 @@ Qué cambia en cada versión: [CHANGELOG.md](CHANGELOG.md).
 | Pentagon 128 | ✅ | con la Beta Disk para TR-DOS |
 | Snapshots `.z80` | ✅ | se abren al momento, en el modelo con el que se hicieron |
 | Snapshots `.sna` | ✅ | los de 128K se abren en el Pentagon, como en ESPectrum (el formato no dice el modelo) |
-| Snapshots `.sp` | ✅ | no la versión antigua sin la marca «SP», que ESPectrum no lee |
+| Snapshots `.sp` | 🟡 | el core los abre, pero la lista de juegos no los muestra: el firmware tiene sitio para 29 caracteres de extensiones, y `.dsk` ocupó su lugar |
 | Snapshots `.szx` | ❌ | |
 | Cintas `.tap` | ✅ | cargan al instante; ver *Cintas y discos* |
 | Cintas `.tzx` | ✅ | suenan como una cinta de verdad, aceleradas mientras cargan |
