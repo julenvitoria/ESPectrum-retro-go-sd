@@ -24,6 +24,11 @@ No games are included, nor will they be: bring your own.
 
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
+**ESPectrum 1.5.** This port is based on ESPectrum 1.4.15, the latest version on GitHub.
+ESPectrum 1.5 is out, but its source code is not published yet. When it is, its new features
+will be brought here where they fit the Game & Watch. It also reads +3 disks, so its drive
+will be compared with this port's (Caprice32's controller), and the better one kept.
+
 ## Compatibility
 
 ✅ tested on the console · 🟡 should work, not tested on the console yet · ❌ not supported

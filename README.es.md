@@ -24,6 +24,12 @@ No incluye juegos, ni los incluirá: pon los tuyos.
 
 Qué cambia en cada versión: [CHANGELOG.md](CHANGELOG.md).
 
+**ESPectrum 1.5.** Este port parte de ESPectrum 1.4.15, la última versión que hay en GitHub.
+ESPectrum 1.5 ya ha salido, pero su código todavía no está publicado. Cuando lo esté, se
+traerán aquí sus novedades que encajen en la Game & Watch. También lee discos de +3, así que
+se comparará su disquetera con la de este port (el controlador de Caprice32) y se quedará la
+que funcione mejor.
+
 ## Compatibilidad
 
 ✅ probado en la consola · 🟡 debería funcionar, aún sin probar en la consola · ❌ no soportado
