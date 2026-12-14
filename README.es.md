@@ -15,7 +15,7 @@ pantalla, sonido, botones, un teclado en pantalla, menús y save states.
 
 No incluye juegos, ni los incluirá: pon los tuyos.
 
-## Versión actual: v0.2.0
+## Versión actual: v0.2.1
 
 | Fichero | Qué es |
 |---|---|

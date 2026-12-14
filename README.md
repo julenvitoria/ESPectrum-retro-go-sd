@@ -15,7 +15,7 @@ sound, buttons, an on-screen keyboard, menus and save states.
 
 No games are included, nor will they be: bring your own.
 
-## Current version: v0.2.0
+## Current version: v0.2.1
 
 | File | What |
 |---|---|

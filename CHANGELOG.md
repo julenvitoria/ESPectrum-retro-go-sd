@@ -6,6 +6,13 @@ tags match a section heading (CI uses that section as the release notes).
 
 ## [Unreleased]
 
+## [v0.2.1] - 2026-12-14
+
+### Changed
+
+- New logos in the launcher: the Sinclair ZX Spectrum logo with its four stripes on the
+  left, and the keyboard of the original 48K, at an angle, on the right.
+
 ## [v0.2.0] - 2026-12-14
 
 ### Added
