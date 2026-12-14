@@ -15,7 +15,7 @@ sound, buttons, an on-screen keyboard, menus and save states.
 
 No games are included, nor will they be: bring your own.
 
-## Current version: v0.1.0
+## Current version: v0.2.0
 
 | File | What |
 |---|---|
@@ -32,9 +32,9 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 |---|:-:|---|
 | ZX Spectrum 48K | ✅ | |
 | ZX Spectrum 128K | ✅ | with the AY sound chip |
-| ZX Spectrum +2 | 🟡 | the grey one: a 128K with its own ROM and start screen |
-| ZX Spectrum +2A | 🟡 | |
-| ZX Spectrum +3 | 🟡 | the +2A with its disk drive |
+| ZX Spectrum +2 | ✅ | the grey one: a 128K with its own ROM and start screen |
+| ZX Spectrum +2A | ✅ | |
+| ZX Spectrum +3 | ✅ | the +2A with its disk drive |
 | Pentagon 128 | ✅ | with the Beta Disk for TR-DOS |
 | Snapshots `.z80` | ✅ | open at once, on the model they were made on |
 | Snapshots `.sna` | ✅ | 128K ones open on the Pentagon, as in ESPectrum (the format does not say the model) |
@@ -43,11 +43,12 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 | Tapes `.tap` | ✅ | loaded instantly; see *Tapes and disks* |
 | Tapes `.tzx` | ✅ | played as a real tape, sped up while they load |
 | TR-DOS disks `.trd`, `.scl` | ✅ | start by themselves on the Pentagon |
-| +3 disks `.dsk` | 🟡 | start by themselves on the +3; read only (the disk is write protected) |
+| +3 disks `.dsk` | ✅ | start by themselves on the +3; read only (the disk is write protected) |
 
 Tried on the console, among others: Manic Miner, Jet Set Willy, Dizzy, Myth: History in
 the Making, SWIV, Navy Moves, RoboCop, Double Dragon III, NARC, Light Force, the text
-adventure Buckaroo Banzai and the demo Mescaline (48K, 128K and Pentagon versions). On a
+adventure Buckaroo Banzai, the demo Mescaline (48K, 128K and Pentagon versions) and, on +3
+disk, Feud. On a
 PC, 20,469 files of a large collection were opened one by one: 99.5% of them start.
 
 Open a section:

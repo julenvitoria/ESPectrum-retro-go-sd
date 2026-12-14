@@ -15,7 +15,7 @@ pantalla, sonido, botones, un teclado en pantalla, menús y save states.
 
 No incluye juegos, ni los incluirá: pon los tuyos.
 
-## Versión actual: v0.1.0
+## Versión actual: v0.2.0
 
 | Fichero | Qué es |
 |---|---|
@@ -32,9 +32,9 @@ Qué cambia en cada versión: [CHANGELOG.md](CHANGELOG.md).
 |---|:-:|---|
 | ZX Spectrum 48K | ✅ | |
 | ZX Spectrum 128K | ✅ | con el chip de sonido AY |
-| ZX Spectrum +2 | 🟡 | el gris: un 128K con su propia ROM y pantalla de inicio |
-| ZX Spectrum +2A | 🟡 | |
-| ZX Spectrum +3 | 🟡 | el +2A con su disquetera |
+| ZX Spectrum +2 | ✅ | el gris: un 128K con su propia ROM y pantalla de inicio |
+| ZX Spectrum +2A | ✅ | |
+| ZX Spectrum +3 | ✅ | el +2A con su disquetera |
 | Pentagon 128 | ✅ | con la Beta Disk para TR-DOS |
 | Snapshots `.z80` | ✅ | se abren al momento, en el modelo con el que se hicieron |
 | Snapshots `.sna` | ✅ | los de 128K se abren en el Pentagon, como en ESPectrum (el formato no dice el modelo) |
@@ -43,11 +43,12 @@ Qué cambia en cada versión: [CHANGELOG.md](CHANGELOG.md).
 | Cintas `.tap` | ✅ | cargan al instante; ver *Cintas y discos* |
 | Cintas `.tzx` | ✅ | suenan como una cinta de verdad, aceleradas mientras cargan |
 | Discos TR-DOS `.trd`, `.scl` | ✅ | arrancan solos en el Pentagon |
-| Discos de +3 `.dsk` | 🟡 | arrancan solos en el +3; solo lectura (el disco está protegido contra escritura) |
+| Discos de +3 `.dsk` | ✅ | arrancan solos en el +3; solo lectura (el disco está protegido contra escritura) |
 
 Probados en la consola, entre otros: Manic Miner, Jet Set Willy, Dizzy, Myth: History in
 the Making, SWIV, Navy Moves, RoboCop, Double Dragon III, NARC, Light Force, la aventura de
-texto Buckaroo Banzai y la demo Mescaline (versiones de 48K, 128K y Pentagon). En un PC se
+texto Buckaroo Banzai, la demo Mescaline (versiones de 48K, 128K y Pentagon) y, en disco de
++3, Feud. En un PC se
 abrieron uno a uno 20.469 ficheros de una colección grande: arranca el 99,5 %.
 
 Abre una sección:

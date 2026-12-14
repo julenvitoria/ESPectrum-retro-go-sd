@@ -6,6 +6,8 @@ tags match a section heading (CI uses that section as the release notes).
 
 ## [Unreleased]
 
+## [v0.2.0] - 2026-12-14
+
 ### Added
 
 - +2 model: the grey +2, a 128K with its own ROMs (`plus2-0.rom`, `plus2-1.rom`, now in
