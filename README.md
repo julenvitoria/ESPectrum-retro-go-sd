@@ -159,8 +159,10 @@ game starts with.
   without the border, 1.25 times bigger).
 - **Fast tape loading**: a `.tzx` runs as fast as the console can while the tape plays
   (Yes by default).
+- **Load icon**: a small cassette or floppy at the bottom right while a tape or a disk
+  loads (Yes by default).
 
-These three are the same for every game.
+These four are the same for every game.
 
 </details>
 

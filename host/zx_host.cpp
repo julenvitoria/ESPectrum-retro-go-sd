@@ -153,9 +153,12 @@ static void h_keyboard(void) { fprintf(stderr, "[zx] menu: keyboard\n"); }
 static void h_changed(void) { fprintf(stderr, "[zx] menu: joy %d a %d time %d\n", h_joy, h_key_a, h_key_time); }
 static GwOsdHost h_osd;
 
+static int g_icon;                  /* --icon: the load icon, as on the console */
+
 static void write_ppm(const char *path) {
     static uint8_t pic[GW_ZX_W * GW_ZX_H];
     if (g_zoom) gw_video_present_zoom(pic); else gw_video_present(pic);
+    if (g_icon && !gw_osd_is_open()) gw_draw_load_icon(pic, gw_load_activity());
     gw_osd_draw(pic);
     FILE *f = fopen(path, "wb");
     fprintf(f, "P6\n%d %d\n255\n", GW_ZX_W, GW_ZX_H);
@@ -199,6 +202,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--fast-tape")) fast_tape = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--insert")) insert_at = argv[++i];
         else if (!strcmp(argv[i], "--zoom")) g_zoom = 1;
+        else if (!strcmp(argv[i], "--icon")) g_icon = 1;
         else if (!strcmp(argv[i], "--autoscroll")) autoscroll = 1;
         else if (!strcmp(argv[i], "--no-audio")) no_audio = 1;
         else if (!strcmp(argv[i], "--report")) report = 1;
