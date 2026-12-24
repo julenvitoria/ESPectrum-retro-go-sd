@@ -6,6 +6,8 @@ tags match a section heading (CI uses that section as the release notes).
 
 ## [Unreleased]
 
+## [v0.3.0] - 2026-12-24
+
 ### Added
 
 - Load icon: a small cassette (tapes) or floppy (+3 and TR-DOS disks) at the bottom right
