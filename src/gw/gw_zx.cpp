@@ -176,6 +176,8 @@ static int s_zoom;           /* 0: with the border, 1: picture stretched */
 static char s_zoom_value[16];
 static int s_fast_tape = 1;  /* .tzx: run the tape at top speed */
 static char s_fast_value[8];
+static int s_icon = 1;       /* the load icon */
+static char s_icon_value[8];
 static char s_model_value[12];
 static bool s_model_changed;
 
@@ -186,6 +188,8 @@ static const gw_i18n_entry_t i18n_no_rom[] = {
     { "es", "Falta la ROM del Spectrum en /bios/zxspectrum/ (ver README)" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_fast[] = {
     { "en", "Fast tape loading" }, { "es", "Carga rapida de cintas" }, GW_I18N_END };
+static const gw_i18n_entry_t i18n_icon[] = {
+    { "en", "Load icon" }, { "es", "Icono de carga" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_yes[] = { { "en", "Yes" }, { "es", "Si" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_no[] = { { "en", "No" }, { "es", "No" }, GW_I18N_END };
 static const gw_i18n_entry_t i18n_hint[] = {
@@ -278,6 +282,16 @@ static bool fast_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_
     return false;
 }
 
+static bool icon_cb(odroid_dialog_choice_t *o, odroid_dialog_event_t ev, uint32_t) {
+    if (ev == ODROID_DIALOG_PREV || ev == ODROID_DIALOG_NEXT || ev == ODROID_DIALOG_ENTER) {
+        s_icon = !s_icon;
+        odroid_settings_app_int32_set("zx_loadicon", s_icon);
+    }
+    snprintf(s_icon_value, sizeof(s_icon_value), "%s", gw_i18n(s_icon ? i18n_yes : i18n_no));
+    strcpy(o->value, s_icon_value);
+    return false;
+}
+
 /* ------------------------------------------------------------------ */
 /* Picture                                                             */
 /* ------------------------------------------------------------------ */
@@ -298,6 +312,8 @@ static void draw(uint8_t *fb) {
     present(fb);
     if (s_kbd_open)
         kbd_draw(fb);
+    else if (s_icon && !gw_osd_is_open())
+        gw_draw_load_icon(fb, gw_load_activity());
     gw_osd_draw(fb);
     if (s_msg[0] && (int32_t)(s_msg_until - HAL_GetTick()) > 0) {
         int len = (int)strlen(s_msg);
@@ -614,14 +630,17 @@ extern "C" void app_main_zx(uint8_t load_state, uint8_t start_paused, int8_t sav
     s_model = gw_model_index(k_model_ids[odroid_settings_app_int32_get("zx_model", 0) % N_MODEL_IDS]);
     s_joy = odroid_settings_app_int32_get("zx_joy", 0) % N_JOY_OPT;
     s_fast_tape = odroid_settings_app_int32_get("zx_fasttape", 1) ? 1 : 0;
+    s_icon = odroid_settings_app_int32_get("zx_loadicon", 1) ? 1 : 0;
     s_zoom = odroid_settings_app_int32_get("zx_zoom", 0) ? 1 : 0;
     snprintf(s_zoom_value, sizeof(s_zoom_value), "%s", gw_i18n(s_zoom ? i18n_zoomed : i18n_border));
     snprintf(s_fast_value, sizeof(s_fast_value), "%s", gw_i18n(s_fast_tape ? i18n_yes : i18n_no));
+    snprintf(s_icon_value, sizeof(s_icon_value), "%s", gw_i18n(s_icon ? i18n_yes : i18n_no));
     model_value();
     odroid_dialog_choice_t options[] = {
         { 100, gw_i18n(i18n_model), s_model_value, 1, &model_cb },
         { 106, gw_i18n(i18n_screen), s_zoom_value, 1, &zoom_cb },
         { 102, gw_i18n(i18n_fast), s_fast_value, 1, &fast_cb },
+        { 107, gw_i18n(i18n_icon), s_icon_value, 1, &icon_cb },
         ODROID_DIALOG_CHOICE_LAST,
     };
 

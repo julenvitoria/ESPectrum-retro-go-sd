@@ -30,5 +30,8 @@ void gw_osd_draw(uint8_t *fb);
 void gw_draw_text(uint8_t *fb, int x, int y, const char *s, uint8_t ink, int paper);
 void gw_fill(uint8_t *fb, int x, int y, int w, int h, uint8_t c);
 
+/* The load icon, a cassette or a floppy, bottom right; `what` is a GW_LOAD_*. */
+void gw_draw_load_icon(uint8_t *fb, int what);
+
 /* Joystick types (gw_zx.cpp maps them onto keys / the Kempston port). */
 enum { JOY_OPT_KEMPSTON, JOY_OPT_SINCLAIR, JOY_OPT_CURSOR, JOY_OPT_QAOP, N_JOY_OPT };

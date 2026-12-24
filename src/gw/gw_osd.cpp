@@ -50,6 +50,57 @@ void gw_fill(uint8_t *fb, int x, int y, int w, int h, uint8_t c) {
             memset(fb + j * GW_ZX_W + x, c, w);
 }
 
+/* The load icon: the C64 core's cassette and floppy, in the border. */
+#define ICON 16
+static const char k_load_icons[2][ICON][ICON + 1] = {   /* '#' white, '.' black, ' ' not drawn */
+    {   /* GW_LOAD_TAPE */
+        "                ",
+        "                ",
+        "################",
+        "#..............#",
+        "#.############.#",
+        "#.#..........#.#",
+        "#.#.##....##.#.#",
+        "#.#.##....##.#.#",
+        "#.#..........#.#",
+        "#.############.#",
+        "#..............#",
+        "#...########...#",
+        "#..#........#..#",
+        "################",
+        "                ",
+        "                ",
+    },
+    {   /* GW_LOAD_DISK */
+        "################",
+        "#..............#",
+        "#.##########...#",
+        "#..............#",
+        "#..............#",
+        "#......##......#",
+        "#.....#..#.....#",
+        "#.....#..#.....#",
+        "#......##......#",
+        "#..............#",
+        "#......##......#",
+        "#......##......#",
+        "#......##......#",
+        "#......##......#",
+        "#..............#",
+        "################",
+    },
+};
+
+void gw_draw_load_icon(uint8_t *fb, int what) {
+    if (what != GW_LOAD_TAPE && what != GW_LOAD_DISK) return;
+    const char (*icon)[ICON + 1] = k_load_icons[what - GW_LOAD_TAPE];
+    for (int y = 0; y < ICON; y++) {
+        uint8_t *d = fb + (GW_ZX_H - ICON - 2 + y) * GW_ZX_W + GW_ZX_W - ICON - 4;
+        for (int x = 0; x < ICON; x++)
+            if (icon[y][x] != ' ') d[x] = icon[y][x] == '#' ? 15 : 0;
+    }
+}
+
 enum { C_BLACK = 0, C_BLUE = 1, C_RED = 2, C_GREEN = 4, C_CYAN = 5, C_YELLOW = 6, C_WHITE = 7,
        C_BRED = 10, C_BGREEN = 12, C_BCYAN = 13, C_BYELLOW = 14, C_BWHITE = 15 };
 

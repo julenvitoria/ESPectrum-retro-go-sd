@@ -115,7 +115,10 @@ static void sector_set_sizes(Sector *sec, unsigned size, unsigned total) {
     sec->weak_read_version = 0;
 }
 
+static bool s_was_read;              /* for the load icon */
+
 static uint8_t *sector_get_read_data(Sector *sec) {
+    s_was_read = true;
     sec->weak_read_version = (sec->weak_read_version + 1) % sec->weak_versions;
     return &sec->data[sec->weak_read_version * sec->size];
 }
@@ -723,6 +726,12 @@ void gw_fdc_motor(bool on) {
         FDC.motor = on;
         FDC.flags |= STATUSDRVA_flag | STATUSDRVB_flag;
     }
+}
+
+bool gw_fdc_was_read(void) {
+    bool r = s_was_read;
+    s_was_read = false;
+    return r;
 }
 
 bool gw_fdc_insert(const char *path) {

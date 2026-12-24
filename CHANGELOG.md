@@ -6,6 +6,13 @@ tags match a section heading (CI uses that section as the release notes).
 
 ## [Unreleased]
 
+## [v0.3.0] - 2026-12-24
+
+### Added
+
+- Load icon: a small cassette (tapes) or floppy (+3 and TR-DOS disks) at the bottom right
+  while the game loads. PAUSE/SET → Options → *Load icon* turns it off.
+
 ## [v0.2.1] - 2026-12-14
 
 ### Changed

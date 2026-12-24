@@ -554,9 +554,15 @@ static bool     s_tape_inserted;              /* put in by hand: may start at bl
 static int      s_poll_frames;
 static bool     s_autoplay;
 
+/* The load icon (gw_load_activity) */
+static int s_load_from, s_load_frames;
+enum { LOAD_ICON_FRAMES = 25 };
+
 enum { POLLS_PER_FRAME = 400, POLL_FRAMES = 25, EVENT_WINDOW = 250 };
 
 void gw_tape_trap(void) {
+    s_load_from = GW_LOAD_TAPE;            /* a .tap block, flash-loaded */
+    s_load_frames = LOAD_ICON_FRAMES;
     s_tape_event = s_frame;
     s_tape_inserted = false;
     s_poll_frames = 0;
@@ -649,10 +655,26 @@ static void tape_model_frame(void) {
     }
 }
 
+static void load_activity_frame(void) {
+    bool fdc = gw_fdc_was_read();
+    if (s_load_frames)
+        s_load_frames--;
+    if (fdc || ESPectrum::fdd.led)          /* the +3's drive, TR-DOS's */
+        s_load_from = GW_LOAD_DISK;
+    else if (Tape::tapeStatus == TAPE_LOADING)
+        s_load_from = GW_LOAD_TAPE;
+    else
+        return;
+    s_load_frames = LOAD_ICON_FRAMES;
+}
+
+int gw_load_activity(void) { return s_load_frames ? s_load_from : GW_LOAD_NONE; }
+
 void gw_run_frame(void) {
     autotype_frame();
     CPU::loop();
     s_frame++;
+    load_activity_frame();
     tape_autoplay_frame();
     tape_model_frame();
 

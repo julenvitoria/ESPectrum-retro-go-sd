@@ -43,6 +43,10 @@ const char *gw_model(void);              /* "48K" "128K" "+2" "+2A" "Pentagon" *
 void gw_request_model(const char *model);
 /* One frame of emulation; audioBuffer holds samplesPerFrame u8 samples. */
 void gw_run_frame(void);
+/* What the machine is loading from, for the load icon: it lasts a moment
+ * after the last read, so that the icon does not flicker. */
+enum { GW_LOAD_NONE, GW_LOAD_TAPE, GW_LOAD_DISK };
+int gw_load_activity(void);
 /* Called by ESPectrum::reset() when the model may have changed. */
 void gw_machine_changed(void);
 

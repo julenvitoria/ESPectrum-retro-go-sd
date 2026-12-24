@@ -159,8 +159,10 @@ juego nuevo.
   sin el borde, 1,25 veces más grande).
 - **Carga rápida de cintas**: un `.tzx` va todo lo rápido que puede la consola mientras
   suena la cinta (Sí por defecto).
+- **Icono de carga**: una casete o un disquete pequeño abajo a la derecha mientras carga
+  una cinta o un disco (Sí por defecto).
 
-Estas tres son las mismas para todos los juegos.
+Estas cuatro son las mismas para todos los juegos.
 
 </details>
 
