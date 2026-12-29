@@ -18,7 +18,8 @@ their copyright messages are left unaltered and they are not sold; Amstrad
 keeps the copyright. These are the original, unmodified images (the +2's
 as ESPectrum includes them).
 
-The permission (Cliff Lawson, Amstrad, comp.sys.sinclair, 31 August 1999):
+The permission (Cliff Lawson, Amstrad, comp.sys.sinclair, 31 August 1999) is
+in AMSTRAD-PERMISSION.txt, next to this file. Archived original:
 https://web.archive.org/web/20200225104906/http://www.worldofspectrum.org:80/permits/amstrad-roms.txt
 
 The Pentagon 128 ROMs are Amstrad's too: 128p-1.rom is byte for byte the

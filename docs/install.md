@@ -29,8 +29,9 @@ them:
 | TR-DOS (Pentagon) | `trdos.rom` |
 
 Amstrad's ROMs (48K, 128K, +2, +2A/+3 and the Pentagon's, which are the 128K's) are distributed
-with Amstrad's [permission](https://web.archive.org/web/20200225104906/http://www.worldofspectrum.org:80/permits/amstrad-roms.txt) for
-use with emulators; TR-DOS's is Technology Research's, included as ESPectrum includes it.
+with Amstrad's [permission](../sd/bios/zxspectrum/AMSTRAD-PERMISSION.txt)
+([archived original](https://web.archive.org/web/20200225104906/http://www.worldofspectrum.org:80/permits/amstrad-roms.txt))
+for use with emulators; TR-DOS's is Technology Research's, included as ESPectrum includes it.
 See [ROMS-COPYRIGHT.txt](../sd/bios/zxspectrum/ROMS-COPYRIGHT.txt).
 
 ## Folders on the SD card

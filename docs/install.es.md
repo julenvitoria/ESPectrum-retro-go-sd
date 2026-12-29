@@ -28,8 +28,9 @@ El core las lee de la tarjeta, con los nombres que usa
 | TR-DOS (Pentagon) | `trdos.rom` |
 
 Las de Amstrad (48K, 128K, +2, +2A/+3 y las del Pentagon, que son las del 128K) se distribuyen con
-su [permiso](https://web.archive.org/web/20200225104906/http://www.worldofspectrum.org:80/permits/amstrad-roms.txt) para usarlas con
-emuladores; la de TR-DOS es de Technology Research y va incluida igual que en ESPectrum.
+su [permiso](../sd/bios/zxspectrum/AMSTRAD-PERMISSION.txt), en inglés
+([original archivado](https://web.archive.org/web/20200225104906/http://www.worldofspectrum.org:80/permits/amstrad-roms.txt)),
+para usarlas con emuladores; la de TR-DOS es de Technology Research y va incluida igual que en ESPectrum.
 Ver [ROMS-COPYRIGHT.txt](../sd/bios/zxspectrum/ROMS-COPYRIGHT.txt).
 
 ## Carpetas de la SD
