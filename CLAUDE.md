@@ -15,6 +15,7 @@ specific to this port.
 | `src/gw/gw_zx.cpp` | Console side: entry `app_main_zx`, frame loop, LUT8 picture, sound, buttons, on-screen keyboard, options, save states. |
 | `src/gw/gw_video.cpp` | The 320x240 picture Video.cpp draws, palette, AluBytes table with palette indices. |
 | `src/gw/gw_roms.cpp` | ROMs from `/bios/zxspectrum/` (Fuse names). |
+| `README.md`, `docs/` | Short front page and one page per topic, in English and Spanish (`*.es.md`): change both. Building is in `docs/technical.md`. |
 | `host/` | `make -C host` → `host/zx_host`: the emulation on a PC, no window, PPM frames + WAV. Use it before every console build. |
 | `espectrum.ld` | Template script + ITCM segment (Z80, Video, CPU, Ports). `make ITCM=0` uses the SDK default. |
 
