@@ -1,4 +1,4 @@
-# CLAUDE.md — ESPectrum for the Game & Watch
+# Porting guide — ESPectrum for the Game & Watch
 
 ESPectrum (EremusOne/ESPectrum, a ZX Spectrum emulator for the ESP32) as a
 Retro-Go SD **core**, built on sylverb/retro-go-sd-templates. The template's
@@ -50,7 +50,10 @@ specific to this port.
 
 ---
 
-# CLAUDE.md — Porting an emulator core (Retro-Go SD)
+# Porting an emulator core (Retro-Go SD)
+
+This part is the guide that comes with sylverb's template,
+[retro-go-sd-templates](https://github.com/sylverb/retro-go-sd-templates).
 
 This repository is a **single-project** template for a Game & Watch
 **dynamic core** or a **GWHB homebrew**: a freestanding Cortex-M7 binary
